@@ -173,13 +173,17 @@
         </div>
 
         <div class="glass-panel pointer-events-auto flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl">
+            <div class="flex items-center bg-slate-900/80 border border-slate-700/60 rounded-xl p-0.5 mr-0.5" title="Sprache wechseln / Switch language">
+                <button id="btn-lang-de" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition-colors">DE</button>
+                <button id="btn-lang-en" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition-colors">EN</button>
+            </div>
             <button id="btn-overview" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors" title="Zur Gesamtansicht zurückkehren">
                 <i data-lucide="compass" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span class="hidden md:inline">Gesamtansicht</span>
+                <span id="txt-overview" class="hidden md:inline">Gesamtansicht</span>
             </button>
             <button id="btn-quiz" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-300 border border-amber-400/30 hover:from-amber-500/30 hover:to-orange-500/30 transition-all" title="Wissen mit dem Weltraum-Quiz testen">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>Quiz-Modus</span>
+                <span id="txt-quiz-btn">Quiz-Modus</span>
             </button>
             <button id="btn-toggle-sidebar" class="lg:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition-colors" title="Himmelskörper-Liste ein-/ausblenden">
                 <i data-lucide="layers" class="w-4 h-4 text-sky-400"></i>
@@ -190,7 +194,7 @@
     <!-- Left Celestial Body Selector Rail -->
     <nav id="celestial-rail" class="absolute left-3 top-20 bottom-28 sm:left-4 sm:top-20 sm:bottom-24 z-20 w-44 sm:w-48 glass-panel rounded-2xl p-2 flex flex-col gap-1 overflow-y-auto transition-transform duration-300 -translate-x-[120%] lg:translate-x-0">
         <div class="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-            <span>Himmelskörper</span>
+            <span id="txt-rail-title">Himmelskörper</span>
             <i data-lucide="globe-2" class="w-3 h-3 text-slate-500"></i>
         </div>
         <div id="planet-list" class="flex flex-col gap-1"></div>
@@ -208,9 +212,9 @@
                 </div>
             </div>
             <div class="flex items-center gap-1">
-                <button id="btn-speak" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-sky-300 bg-sky-500/15 border border-sky-400/30 hover:bg-sky-500/25 transition-colors flex items-center gap-1" title="Text auf Deutsch vorlesen">
+                <button id="btn-speak" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-sky-300 bg-sky-500/15 border border-sky-400/30 hover:bg-sky-500/25 transition-colors flex items-center gap-1" title="Text vorlesen">
                     <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                    <span>Vorlesen</span>
+                    <span id="txt-speak">Vorlesen</span>
                 </button>
                 <button id="btn-close-info" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" title="Enzyklopädie schließen">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -225,27 +229,27 @@
             <!-- Kennzahlen-Raster -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Mittl. Sonnenabstand</div>
+                    <div id="lbl-distance" class="text-[10px] uppercase tracking-wider text-slate-400">Mittl. Sonnenabstand</div>
                     <div id="info-distance" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5"></div>
                 </div>
                 <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Umlaufzeit (Jahr)</div>
+                    <div id="lbl-period" class="text-[10px] uppercase tracking-wider text-slate-400">Umlaufzeit (Jahr)</div>
                     <div id="info-period" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5"></div>
                 </div>
                 <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Durchmesser</div>
+                    <div id="lbl-diameter" class="text-[10px] uppercase tracking-wider text-slate-400">Durchmesser</div>
                     <div id="info-diameter" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5"></div>
                 </div>
                 <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Mitteltemperatur</div>
+                    <div id="lbl-temp" class="text-[10px] uppercase tracking-wider text-slate-400">Mitteltemperatur</div>
                     <div id="info-temp" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5"></div>
                 </div>
                 <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Eigenrotation (Tag)</div>
+                    <div id="lbl-rotation" class="text-[10px] uppercase tracking-wider text-slate-400">Eigenrotation (Tag)</div>
                     <div id="info-rotation" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5"></div>
                 </div>
                 <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Bekannte Monde</div>
+                    <div id="lbl-moons" class="text-[10px] uppercase tracking-wider text-slate-400">Bekannte Monde</div>
                     <div id="info-moons" class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5"></div>
                 </div>
             </div>
@@ -253,11 +257,11 @@
             <!-- Zusatzdaten: Achsneigung & Schwerkraft -->
             <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3 space-y-1.5 text-xs">
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-400">Achsneigung:</span>
+                    <span id="lbl-tilt" class="text-slate-400">Achsneigung:</span>
                     <span id="info-tilt" class="text-slate-200 font-medium text-right"></span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-slate-400">Schwerkraft:</span>
+                    <span id="lbl-gravity" class="text-slate-400">Schwerkraft:</span>
                     <span id="info-gravity" class="text-slate-200 font-medium text-right"></span>
                 </div>
             </div>
@@ -265,7 +269,7 @@
             <!-- Schon gewusst? -->
             <div class="bg-gradient-to-br from-sky-500/10 to-indigo-500/10 border border-sky-400/25 rounded-xl p-3.5">
                 <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1">
-                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Schon gewusst?
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> <span id="lbl-fact-title">Schon gewusst?</span>
                 </div>
                 <p id="info-fact" class="text-xs text-slate-300 leading-relaxed"></p>
             </div>
@@ -387,7 +391,7 @@
 
             <div class="flex flex-col min-w-[115px] sm:min-w-[140px]">
                 <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 mb-1">
-                    <span>Geschwindigkeit</span>
+                    <span id="txt-speed-label">Geschwindigkeit</span>
                     <span id="speed-value" class="text-sky-400 font-mono font-semibold">1.0x</span>
                 </div>
                 <input id="speed-slider" type="range" min="0" max="5" step="0.1" value="1" class="w-full">
@@ -401,13 +405,13 @@
             <label class="flex items-center gap-2 cursor-pointer group">
                 <input type="checkbox" id="toggle-orbits" checked class="sr-only">
                 <span class="toggle-switch"></span>
-                <span class="text-slate-300 group-hover:text-white transition-colors">Umlaufbahnen</span>
+                <span id="txt-orbits" class="text-slate-300 group-hover:text-white transition-colors">Umlaufbahnen</span>
             </label>
 
             <label class="flex items-center gap-2 cursor-pointer group">
                 <input type="checkbox" id="toggle-labels" checked class="sr-only">
                 <span class="toggle-switch"></span>
-                <span class="text-slate-300 group-hover:text-white transition-colors">Beschriftungen</span>
+                <span id="txt-labels" class="text-slate-300 group-hover:text-white transition-colors">Beschriftungen</span>
             </label>
 
             <label class="flex items-center gap-2 cursor-pointer group" title="Wechsle zwischen übersichtlichem Lern-Maßstab und größeren Abständen">
@@ -425,19 +429,19 @@
             <label class="flex items-center gap-2 cursor-pointer group" title="12 Sternbilder-Band (Ekliptik / Tierkreis) ein- oder ausblenden">
                 <input type="checkbox" id="toggle-zodiac" checked class="sr-only">
                 <span class="toggle-switch switch-indigo"></span>
-                <span class="text-slate-300 group-hover:text-white transition-colors">Tierkreis</span>
+                <span id="txt-zodiac" class="text-slate-300 group-hover:text-white transition-colors">Tierkreis</span>
             </label>
 
             <label class="flex items-center gap-2 cursor-pointer group" title="Sichtlinie von der Erde durch die Sonne zum Sternbild ein-/ausblenden">
                 <input type="checkbox" id="toggle-sightline" checked class="sr-only">
                 <span class="toggle-switch switch-indigo"></span>
-                <span class="text-slate-300 group-hover:text-white transition-colors">Sichtlinie</span>
+                <span id="txt-sightline" class="text-slate-300 group-hover:text-white transition-colors">Sichtlinie</span>
             </label>
 
             <label class="flex items-center gap-2 cursor-pointer group" title="Rahu & Ketu (Mondknoten / Schattenplaneten der vedischen Astronomie) ein-/ausblenden">
                 <input type="checkbox" id="toggle-nodes" checked class="sr-only">
                 <span class="toggle-switch switch-amber"></span>
-                <span class="text-slate-300 group-hover:text-white transition-colors">Rahu &amp; Ketu</span>
+                <span id="txt-nodes" class="text-slate-300 group-hover:text-white transition-colors">Rahu &amp; Ketu</span>
             </label>
         </div>
     </div>
@@ -489,6 +493,7 @@
     </div>
 
     <script>
+        let currentLang = 'de';
         // Daten aller Himmelskörper (NASA Planetary Fact Sheet + Mondknoten Rahu/Ketu)
         const SOLAR_DATA = [
             {
@@ -1780,18 +1785,18 @@
         // 12 Sternbilder des Tierkreises (geozentrische Sicht: Erde -> Sonne -> Sternbild)
         // Bei angle = 0 steht Erde bei (+X, 0), Blick über Sonne (0,0,0) geht zu (-X, 0) = 180° (Krebs / Gemini-Cancer)
         const ZODIAC_SIGNS = [
-            { name: 'Jungfrau', symbol: '♍', startDeg: 255, endDeg: 285, color: '#a78bfa' },
-            { name: 'Waage', symbol: '♎', startDeg: 225, endDeg: 255, color: '#818cf8' },
-            { name: 'Skorpion', symbol: '♏', startDeg: 195, endDeg: 225, color: '#c084fc' },
-            { name: 'Schütze', symbol: '♐', startDeg: 165, endDeg: 195, color: '#60a5fa' },
-            { name: 'Steinbock', symbol: '♑', startDeg: 135, endDeg: 165, color: '#38bdf8' },
-            { name: 'Wassermann', symbol: '♒', startDeg: 105, endDeg: 135, color: '#22d3ee' },
-            { name: 'Fische', symbol: '♓', startDeg: 75, endDeg: 105, color: '#34d399' },
-            { name: 'Widder', symbol: '♈', startDeg: 45, endDeg: 75, color: '#f87171' },
-            { name: 'Stier', symbol: '♉', startDeg: 15, endDeg: 45, color: '#fbbf24' },
-            { name: 'Zwillinge', symbol: '♊', startDeg: 345, endDeg: 360, color: '#facc15', extraStartDeg: 0, extraEndDeg: 15 },
-            { name: 'Krebs', symbol: '♋', startDeg: 315, endDeg: 345, color: '#fb923c' },
-            { name: 'Löwe', symbol: '♌', startDeg: 285, endDeg: 315, color: '#f59e0b' }
+            { name: 'Jungfrau', nameEn: 'Virgo', symbol: '♍', startDeg: 255, endDeg: 285, color: '#a78bfa' },
+            { name: 'Waage', nameEn: 'Libra', symbol: '♎', startDeg: 225, endDeg: 255, color: '#818cf8' },
+            { name: 'Skorpion', nameEn: 'Scorpio', symbol: '♏', startDeg: 195, endDeg: 225, color: '#c084fc' },
+            { name: 'Schütze', nameEn: 'Sagittarius', symbol: '♐', startDeg: 165, endDeg: 195, color: '#60a5fa' },
+            { name: 'Steinbock', nameEn: 'Capricorn', symbol: '♑', startDeg: 135, endDeg: 165, color: '#38bdf8' },
+            { name: 'Wassermann', nameEn: 'Aquarius', symbol: '♒', startDeg: 105, endDeg: 135, color: '#22d3ee' },
+            { name: 'Fische', nameEn: 'Pisces', symbol: '♓', startDeg: 75, endDeg: 105, color: '#34d399' },
+            { name: 'Widder', nameEn: 'Aries', symbol: '♈', startDeg: 45, endDeg: 75, color: '#f87171' },
+            { name: 'Stier', nameEn: 'Taurus', symbol: '♉', startDeg: 15, endDeg: 45, color: '#fbbf24' },
+            { name: 'Zwillinge', nameEn: 'Gemini', symbol: '♊', startDeg: 345, endDeg: 360, color: '#facc15', extraStartDeg: 0, extraEndDeg: 15 },
+            { name: 'Krebs', nameEn: 'Cancer', symbol: '♋', startDeg: 315, endDeg: 345, color: '#fb923c' },
+            { name: 'Löwe', nameEn: 'Leo', symbol: '♌', startDeg: 285, endDeg: 315, color: '#f59e0b' }
         ];
 
         // Three.js Initialisierung
@@ -1944,7 +1949,8 @@
             ZODIAC_SIGNS.forEach((sign) => {
                 const midDeg = sign.name === 'Zwillinge' ? 0 : (sign.startDeg + sign.endDeg) / 2;
                 const midRad = (midDeg * Math.PI) / 180;
-                const tex = createZodiacLabelTexture(sign.symbol, sign.name, sign.color);
+                const displayName = (typeof currentLang !== 'undefined' && currentLang === 'en') ? sign.nameEn : sign.name;
+                const tex = createZodiacLabelTexture(sign.symbol, displayName, sign.color);
                 const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.92 });
                 const sprite = new THREE.Sprite(spriteMat);
                 sprite.position.set(Math.cos(midRad) * (radius + 2), 0, Math.sin(midRad) * (radius + 2));
@@ -2453,8 +2459,8 @@
             // Geozentrische Richtung von der Erde zur Sonne (-positionNode), angepasst an gegen den Uhrzeigersinn laufende Bahn
             const geoDeg = ((((earth.angle + Math.PI) * 180) / Math.PI) % 360 + 360) % 360;
             const sign = getZodiacSignForGeoAngle(geoDeg);
-            if (zodiacEl) zodiacEl.textContent = `${sign.symbol} ${sign.name}`;
-
+            const signDisplayName = currentLang === 'en' ? sign.nameEn : sign.name;
+            if (zodiacEl) zodiacEl.textContent = `${sign.symbol} ${signDisplayName}`;
             // Gegen den Uhrzeigersinn (von oben betrachtet):
             // a ~ 0 (2*PI -> 0) : ca. 21. Juni (Sommersonnenwende)
             // a ~ 3*PI/2 (270°)      : ca. 22. Sept (Herbst-Tagundnachtgleiche, -Z)
@@ -2965,8 +2971,161 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
+        // ================= DUAL LANGUAGE (DE / EN) =================
+        const I18N = {
+            de: {
+                overview: 'Gesamtansicht',
+                quizBtn: 'Quiz-Modus',
+                railTitle: 'Himmelskörper',
+                speak: 'Vorlesen',
+                distance: 'Mittl. Sonnenabstand',
+                period: 'Umlaufzeit (Jahr)',
+                diameter: 'Durchmesser',
+                temp: 'Mitteltemperatur',
+                rotation: 'Eigenrotation (Tag)',
+                moons: 'Bekannte Monde',
+                tilt: 'Achsneigung:',
+                gravity: 'Schwerkraft:',
+                factTitle: 'Schon gewusst?',
+                speedLabel: 'Geschwindigkeit',
+                orbits: 'Umlaufbahnen',
+                labels: 'Beschriftungen',
+                scaleLearn: 'Lern-Maßstab',
+                scaleLarge: 'Größerer Maßstab',
+                tempoLearn: 'Lern-Tempo',
+                tempoKepler: 'Kepler-Tempo',
+                zodiac: 'Tierkreis',
+                sightline: 'Sichtlinie',
+                nodes: 'Rahu & Ketu',
+                speechLang: 'de-DE',
+                names: {
+                    sun: 'Sonne', mercury: 'Merkur', venus: 'Venus', earth: 'Erde',
+                    moon: 'Mond', rahu: 'Rahu (☊)', ketu: 'Ketu (☋)', mars: 'Mars',
+                    jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptun'
+                },
+                diffLow: 'Leicht',
+                diffMedium: 'Mittel',
+                diffHigh: 'Schwer',
+                diffAll: 'Alle Stufen'
+            },
+            en: {
+                overview: 'Overview',
+                quizBtn: 'Quiz Mode',
+                railTitle: 'Celestial Bodies',
+                speak: 'Read Aloud',
+                distance: 'Avg. Sun Distance',
+                period: 'Orbital Period (Year)',
+                diameter: 'Diameter',
+                temp: 'Avg. Temperature',
+                rotation: 'Rotation (Day)',
+                moons: 'Known Moons',
+                tilt: 'Axial Tilt:',
+                gravity: 'Gravity:',
+                factTitle: 'Did you know?',
+                speedLabel: 'Speed',
+                orbits: 'Orbits',
+                labels: 'Labels',
+                scaleLearn: 'Learning Scale',
+                scaleLarge: 'Larger Scale',
+                tempoLearn: 'Learning Speed',
+                tempoKepler: 'Kepler Speed',
+                zodiac: 'Zodiac',
+                sightline: 'Sightline',
+                nodes: 'Rahu & Ketu',
+                speechLang: 'en-US',
+                names: {
+                    sun: 'Sun', mercury: 'Mercury', venus: 'Venus', earth: 'Earth',
+                    moon: 'Moon', rahu: 'Rahu (☊)', ketu: 'Ketu (☋)', mars: 'Mars',
+                    jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune'
+                },
+                diffLow: 'Easy',
+                diffMedium: 'Medium',
+                diffHigh: 'Hard',
+                diffAll: 'All Levels'
+            }
+        };
+
+        function applyLanguage(lang) {
+            currentLang = lang === 'en' ? 'en' : 'de';
+            const t = I18N[currentLang];
+            document.documentElement.lang = currentLang;
+
+            const btnDe = document.getElementById('btn-lang-de');
+            const btnEn = document.getElementById('btn-lang-en');
+            if (btnDe && btnEn) {
+                btnDe.className = currentLang === 'de'
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition-colors'
+                    : 'px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition-colors';
+                btnEn.className = currentLang === 'en'
+                    ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition-colors'
+                    : 'px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white transition-colors';
+            }
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('txt-overview', t.overview);
+            setText('txt-quiz-btn', t.quizBtn);
+            setText('txt-rail-title', t.railTitle);
+            setText('txt-speak', t.speak);
+            setText('lbl-distance', t.distance);
+            setText('lbl-period', t.period);
+            setText('lbl-diameter', t.diameter);
+            setText('lbl-temp', t.temp);
+            setText('lbl-rotation', t.rotation);
+            setText('lbl-moons', t.moons);
+            setText('lbl-tilt', t.tilt);
+            setText('lbl-gravity', t.gravity);
+            setText('lbl-fact-title', t.factTitle);
+            setText('txt-speed-label', t.speedLabel);
+            setText('txt-orbits', t.orbits);
+            setText('txt-labels', t.labels);
+            setText('scale-label', isRealisticScale ? t.scaleLarge : t.scaleLearn);
+            setText('kepler-label', useKeplerSpeed ? t.tempoKepler : t.tempoLearn);
+            setText('txt-zodiac', t.zodiac);
+            setText('txt-sightline', t.sightline);
+            setText('txt-nodes', t.nodes);
+
+            // Update navigation & 3D labels
+            Object.entries(t.names).forEach(([id, label]) => {
+                const lblEl = document.getElementById(`label-${id}`);
+                if (lblEl) lblEl.textContent = label;
+                const navEl = document.getElementById(`nav-${id}`);
+                if (navEl) {
+                    const span = navEl.querySelector('span.truncate');
+                    if (span) span.textContent = label;
+                }
+            });
+
+            // Update quiz difficulty buttons
+            document.querySelectorAll('.quiz-diff-btn').forEach((btn) => {
+                const d = btn.dataset.diff;
+                if (d === 'all') btn.textContent = `${currentLang === 'en' ? 'All' : 'Alle'} (${QUIZ_QUESTIONS.length})`;
+                if (d === 'low') btn.textContent = t.diffLow;
+                if (d === 'medium') btn.textContent = t.diffMedium;
+                if (d === 'high') btn.textContent = t.diffHigh;
+            });
+
+            if (focusedId && t.names[focusedId]) {
+                setText('info-name', t.names[focusedId]);
+            }
+
+            // Rebuild 3D zodiac band labels and refresh Earth's season/zodiac readout
+            if (typeof buildZodiacBand === 'function') {
+                buildZodiacBand(128);
+            }
+            if (typeof updateEarthSeasonHUD === 'function') {
+                updateEarthSeasonHUD();
+            }
+        }
+
+        document.getElementById('btn-lang-de')?.addEventListener('click', () => applyLanguage('de'));
+        document.getElementById('btn-lang-en')?.addEventListener('click', () => applyLanguage('en'));
+
         window.onload = function () {
             if (typeof lucide !== 'undefined') lucide.createIcons();
+            applyLanguage('de');
             updateSightline();
             updatePersonalCalculator(celestialObjects['earth']?.data);
             animate();
