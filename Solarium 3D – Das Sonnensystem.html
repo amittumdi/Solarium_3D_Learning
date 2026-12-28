@@ -3,100 +3,56 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Solarium 3D – Sonnensystem & Tierkreis</title>
+    <title>Solarium 3D – NASA JPL J2000 Ephemeris</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
         html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Inter', sans-serif;
-            background: #020617;
-            color: #f8fafc;
-            user-select: none;
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 45%, #091326 0%, #030712 65%, #01030a 100%);
+            color: #f8fafc; user-select: none;
         }
-        #canvas-container {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        #labels-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 2;
-            overflow: hidden;
-        }
-        .world-label {
-            position: absolute;
-            transform: translate(-50%, -100%);
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-            white-space: nowrap;
-            background: rgba(2, 6, 23, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            color: #e2e8f0;
-            backdrop-filter: blur(4px);
-            pointer-events: auto;
-            cursor: pointer;
+        #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+        #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+        .space-label {
+            position: absolute; transform: translate(-50%, -120%);
+            padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            white-space: nowrap; background: rgba(2, 6, 23, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.35); color: #f1f5f9;
+            backdrop-filter: blur(4px); pointer-events: auto; cursor: pointer;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
-        .world-label:hover {
-            border-color: #38bdf8;
-            color: #ffffff;
-            transform: translate(-50%, -105%) scale(1.06);
+        .space-label:hover { border-color: #38bdf8; color: #fff; transform: translate(-50%, -126%) scale(1.06); }
+        .node-label {
+            position: absolute; transform: translate(-50%, -125%);
+            padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+            white-space: nowrap; background: rgba(30, 14, 58, 0.82);
+            border: 1px solid rgba(192, 132, 252, 0.55); color: #e9d5ff;
+            pointer-events: auto; cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }
+        .node-label:hover { border-color: #f0abfc; color: #fff; transform: translate(-50%, -132%) scale(1.06); }
         .zodiac-label {
-            position: absolute;
-            transform: translate(-50%, -50%);
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-            background: rgba(15, 23, 42, 0.78);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            color: #fde68a;
-            pointer-events: auto;
-            cursor: pointer;
+            position: absolute; transform: translate(-50%, -50%);
+            padding: 2px 6px; border-radius: 8px; font-size: 10px; font-weight: 700;
+            white-space: nowrap; background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a;
+            pointer-events: auto; cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }
-        .degree-label {
-            position: absolute;
-            transform: translate(-50%, -50%);
-            font-size: 10px;
-            font-weight: 700;
-            color: rgba(148, 163, 184, 0.9);
-            background: rgba(2, 6, 23, 0.65);
-            padding: 1px 4px;
-            border-radius: 4px;
-            pointer-events: none;
-        }
+        .zodiac-label:hover { border-color: #f59e0b; color: #fff; transform: translate(-50%, -50%) scale(1.08); }
         .glass {
             background: rgba(9, 14, 28, 0.84);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            border: 1px solid rgba(148, 163, 184, 0.22);
         }
-        .scroll-thin::-webkit-scrollbar {
-            width: 5px;
-        }
-        .scroll-thin::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.35);
-            border-radius: 999px;
-        }
-        input[type="range"] {
-            accent-color: #38bdf8;
-        }
+        .scroll-thin::-webkit-scrollbar { width: 5px; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
         @media (max-width: 768px) {
-            #left-sidebar { width: 170px; }
+            #left-sidebar { width: 155px; }
             #info-panel, #quiz-panel { width: calc(100vw - 1.5rem); right: 0.75rem; left: 0.75rem; }
         }
     </style>
@@ -113,10 +69,10 @@
             <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-black text-slate-950 text-sm shadow-lg">☀</div>
             <div>
                 <div class="flex items-center gap-2">
-                    <h1 id="app-title" class="text-sm font-extrabold tracking-tight text-white">Solarium</h1>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">3D</span>
+                    <h1 id="app-title" class="text-sm font-extrabold tracking-tight text-white">Solarium 3D</h1>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">JPL J2000</span>
                 </div>
-                <p id="app-subtitle" class="text-[10px] text-slate-400">Sonnensystem &amp; Planetenbewegungen · Quelle: NASA</p>
+                <p id="app-subtitle" class="text-[10px] text-slate-400">Sonnensystem &amp; Tierkreis · Ephemeriden</p>
             </div>
         </div>
 
@@ -126,30 +82,34 @@
                 <button id="btn-lang-de" type="button" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500 text-slate-950 transition">DE</button>
                 <button id="btn-lang-en" type="button" class="px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition">EN</button>
             </div>
-            <!-- Overview Button -->
             <button id="btn-overview" type="button" class="glass px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-100 hover:bg-slate-800/80 transition shadow-xl flex items-center gap-1.5">
-                <span>🧭</span><span id="lbl-overview">Gesamtansicht</span>
+                <span>🌌</span><span id="lbl-overview">Übersicht</span>
             </button>
-            <!-- Quiz Mode Button -->
             <button id="btn-quiz" type="button" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 hover:bg-amber-500/30 transition shadow-xl flex items-center gap-1.5">
                 <span>🏆</span><span id="lbl-quiz">Quiz-Modus</span>
             </button>
         </div>
     </header>
 
-    <!-- Left Sidebar -->
-    <aside id="left-sidebar" class="fixed top-20 bottom-24 left-3 z-20 w-52 glass rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto scroll-thin shadow-2xl">
+    <!-- Left Sidebar: Planets, Nodes & Zodiac -->
+    <aside id="left-sidebar" class="fixed top-20 bottom-24 left-3 z-20 w-48 glass rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto scroll-thin shadow-2xl">
         <h2 id="lbl-bodies-heading" class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400 px-1">Himmelskörper</h2>
-        <div id="planet-list" class="space-y-1"></div>
-        <h2 id="lbl-zodiac-heading" class="text-[10px] font-extrabold tracking-widest uppercase text-amber-300/90 px-1 pt-2 border-t border-slate-800">Tierkreis (Rashi 1–12)</h2>
-        <div id="zodiac-list" class="space-y-1"></div>
+        <div id="bodies-list" class="space-y-1"></div>
+        <div class="pt-2 mt-1 border-t border-slate-800">
+            <h2 id="lbl-nodes-heading" class="text-[10px] font-extrabold tracking-widest uppercase text-purple-300/80 px-1 mb-1">Mondknoten</h2>
+            <div id="nodes-list" class="space-y-1"></div>
+        </div>
+        <div class="pt-2 mt-1 border-t border-slate-800">
+            <h2 id="lbl-zodiac-heading" class="text-[10px] font-extrabold tracking-widest uppercase text-amber-300/80 px-1 mb-1">Tierkreis (30°)</h2>
+            <div id="zodiac-list" class="space-y-1"></div>
+        </div>
     </aside>
 
-    <!-- Right Info Panel (Planet / Zodiac) -->
+    <!-- Right Info Panel -->
     <section id="info-panel" class="hidden fixed top-20 bottom-24 right-3 z-20 w-80 glass rounded-2xl p-4 flex flex-col gap-3 overflow-y-auto scroll-thin shadow-2xl">
         <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800">
             <div class="flex items-center gap-2.5">
-                <div id="info-badge" class="w-9 h-9 rounded-full shrink-0 border border-white/20 shadow-lg flex items-center justify-center text-base font-bold"></div>
+                <div id="info-badge" class="w-9 h-9 rounded-full shrink-0 border border-white/20 shadow-lg flex items-center justify-center text-lg"></div>
                 <div>
                     <h2 id="info-name" class="text-base font-extrabold text-white leading-tight"></h2>
                     <p id="info-role" class="text-[11px] font-semibold text-sky-300"></p>
@@ -157,46 +117,15 @@
             </div>
             <button id="btn-close-info" type="button" class="p-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs">✕</button>
         </div>
-
         <p id="info-desc" class="text-xs text-slate-200 leading-relaxed"></p>
-
-        <!-- Key Facts Grid -->
         <div id="info-facts" class="grid grid-cols-2 gap-2"></div>
-
-        <!-- Earth Seasons & Sun in Zodiac Card -->
-        <div id="earth-seasons-card" class="hidden rounded-xl p-3 bg-sky-500/10 border border-sky-400/30 space-y-2">
-            <h3 id="lbl-seasons-heading" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Jahreszeiten &amp; Sonne im Tierkreis</h3>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <div class="bg-slate-900/70 rounded-lg p-2">
-                    <span id="lbl-north-season" class="text-[10px] text-slate-400 block">Nordhalbkugel</span>
-                    <span id="season-status" class="font-bold text-amber-300">Frühling</span>
-                </div>
-                <div class="bg-slate-900/70 rounded-lg p-2">
-                    <span id="lbl-sun-zodiac" class="text-[10px] text-slate-400 block">Sonne im Zeichen</span>
-                    <span id="sun-zodiac-status" class="font-bold text-emerald-300">Widder</span>
-                </div>
-            </div>
-            <p id="lbl-earth-tilt-note" class="text-[11px] text-slate-300 leading-relaxed"></p>
-        </div>
-
-        <!-- Kid-Friendly Learning Cards -->
-        <div id="kid-cards" class="space-y-2">
-            <div class="rounded-xl p-2.5 bg-amber-500/10 border border-amber-400/25">
-                <h4 id="lbl-did-you-know" class="text-[11px] font-bold text-amber-300 mb-0.5">💡 Wusstest du schon?</h4>
-                <p id="info-funfact" class="text-[11px] text-slate-200 leading-relaxed"></p>
-            </div>
-            <div class="rounded-xl p-2.5 bg-indigo-500/10 border border-indigo-400/25">
-                <h4 id="lbl-what-like" class="text-[11px] font-bold text-indigo-300 mb-0.5">🚀 Wie fühlt es sich dort an?</h4>
-                <p id="info-feel" class="text-[11px] text-slate-200 leading-relaxed"></p>
-            </div>
-            <div class="rounded-xl p-2.5 bg-emerald-500/10 border border-emerald-400/25">
-                <h4 id="lbl-compare" class="text-[11px] font-bold text-emerald-300 mb-0.5">⚖️ Vergleich zur Erde</h4>
-                <p id="info-compare" class="text-[11px] text-slate-200 leading-relaxed"></p>
-            </div>
+        <div class="rounded-xl p-2.5 bg-amber-500/10 border border-amber-400/25">
+            <h4 id="lbl-did-you-know" class="text-[11px] font-bold text-amber-300 mb-0.5">💡 Wusstest du schon?</h4>
+            <p id="info-funfact" class="text-[11px] text-slate-200 leading-relaxed"></p>
         </div>
     </section>
 
-    <!-- Quiz Panel (100 Questions with Difficulty Levels) -->
+    <!-- Quiz Panel (100 Questions with Difficulty Filter) -->
     <section id="quiz-panel" class="hidden fixed top-20 bottom-24 right-3 z-30 w-80 sm:w-96 glass rounded-2xl p-4 flex flex-col justify-between gap-3 overflow-y-auto scroll-thin shadow-2xl">
         <div class="space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -209,12 +138,11 @@
                     <button id="btn-close-quiz" type="button" class="p-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs">✕</button>
                 </div>
             </div>
-            <!-- Difficulty Filter -->
-            <div class="flex items-center gap-1.5" id="quiz-difficulty-bar">
-                <button type="button" data-diff="all" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40 transition">Alle (100)</button>
-                <button type="button" data-diff="easy" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 hover:bg-slate-800 transition">Leicht</button>
-                <button type="button" data-diff="medium" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 hover:bg-slate-800 transition">Mittel</button>
-                <button type="button" data-diff="hard" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 hover:bg-slate-800 transition">Schwer</button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" data-diff="all" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[10px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40 transition">Alle (100)</button>
+                <button type="button" data-diff="easy" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 transition">Leicht</button>
+                <button type="button" data-diff="medium" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 transition">Mittel</button>
+                <button type="button" data-diff="hard" class="quiz-diff-btn flex-1 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 transition">Schwer</button>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-400">
                 <span id="quiz-progress">Frage 1 / 100</span>
@@ -224,60 +152,57 @@
             <div id="quiz-options" class="space-y-2"></div>
             <div id="quiz-feedback" class="hidden rounded-xl p-2.5 text-xs leading-relaxed"></div>
         </div>
-        <button id="btn-next-question" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-            Nächste Frage →
-        </button>
+        <button id="btn-next-question" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">Nächste Frage →</button>
     </section>
 
     <!-- Bottom Controls Bar -->
-    <footer class="fixed bottom-3 left-3 right-3 z-20 glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
-        <div class="flex items-center gap-3 min-w-[200px] flex-1 max-w-sm">
-            <button id="btn-play" type="button" class="w-9 h-9 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black flex items-center justify-center shrink-0 transition">⏸</button>
-            <div class="flex-1">
-                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                    <span id="lbl-speed">Geschwindigkeit</span>
-                    <span id="speed-val" class="text-sky-300">1.0x</span>
-                </div>
-                <input id="speed-slider" type="range" min="0" max="4" step="0.1" value="1" class="w-full h-1.5 rounded-lg cursor-pointer" />
+    <footer class="fixed bottom-3 left-3 right-3 z-20 glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xl">
+        <div class="flex items-center gap-2">
+            <button id="btn-play" type="button" class="w-8 h-8 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black flex items-center justify-center shrink-0 transition">⏸</button>
+            <div class="flex items-center gap-1 bg-slate-900/75 border border-slate-700/70 rounded-xl p-1" id="speed-mode-bar">
+                <button type="button" data-speed-mode="day" class="speed-mode-btn px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition">Tag/s</button>
+                <button type="button" data-speed-mode="week" class="speed-mode-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-sky-500 text-slate-950 transition">Woche/s</button>
+                <button type="button" data-speed-mode="month" class="speed-mode-btn px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition">Monat/s</button>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-200">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="tog-orbits" type="checkbox" checked class="accent-sky-400" /><span id="lbl-orbits">Umlaufbahnen</span></label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="tog-labels" type="checkbox" checked class="accent-sky-400" /><span id="lbl-labels">Beschriftungen</span></label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="tog-scale" type="checkbox" class="accent-sky-400" /><span id="lbl-scale">Echte Größenrelation</span></label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="tog-zodiac-deg" type="checkbox" checked class="accent-amber-400" /><span id="lbl-zodiac-deg">30°-Teilung &amp; Grade (°)</span></label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="tog-shadow" type="checkbox" checked class="accent-indigo-400" /><span id="lbl-shadow">Schattengürtel</span></label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="tog-nodes" type="checkbox" checked class="accent-pink-400" /><span id="lbl-nodes">Rahu &amp; Ketu</span></label>
+        <div class="flex items-center gap-2 bg-slate-900/75 border border-slate-700/70 rounded-xl px-2.5 py-1">
+            <input id="ephem-date" type="date" class="bg-transparent text-[11px] font-semibold text-sky-200 outline-none cursor-pointer" />
+            <button id="btn-today" type="button" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-400/30 text-[10px] font-bold transition">Heute</button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-900/75 border border-slate-700/70 rounded-xl p-1" id="view-mode-bar">
+            <button type="button" data-view-mode="helio" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition">☀ Sonne</button>
+            <button type="button" data-view-mode="geo" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition">🌍 Erde</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-200">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="tog-orbits" type="checkbox" checked class="accent-sky-400" /><span id="lbl-orbits">Bahnen</span></label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="tog-zodiac" type="checkbox" checked class="accent-amber-400" /><span id="lbl-zodiac">Tierkreis</span></label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="tog-nodes" type="checkbox" checked class="accent-purple-400" /><span id="lbl-nodes">Rahu &amp; Ketu</span></label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="tog-labels" type="checkbox" checked class="accent-emerald-400" /><span id="lbl-labels">Namen</span></label>
         </div>
     </footer>
 
     <script>
         /* =========================================================
-           1. DATA: I18N, PLANETS, ZODIAC SIGNS
+           1. I18N, SOLAR SYSTEM, MOON, NODES & ZODIAC DATA
         ========================================================= */
         const I18N = {
             de: {
-                appTitle: 'Solarium',
-                appSubtitle: 'Sonnensystem & Planetenbewegungen · Quelle: NASA',
-                overview: 'Gesamtansicht',
+                appTitle: 'Solarium 3D',
+                appSubtitle: 'Sonnensystem & Tierkreis · Ephemeriden',
+                overview: 'Übersicht',
                 quiz: 'Quiz-Modus',
                 bodiesHeading: 'Himmelskörper',
-                zodiacHeading: 'Tierkreis (Rashi 1–12)',
-                speed: 'Geschwindigkeit',
-                orbits: 'Umlaufbahnen',
-                labels: 'Beschriftungen',
-                realScale: 'Echte Größenrelation',
-                zodiacDeg: '30°-Teilung & Grade (°)',
+                nodesHeading: 'Mondknoten',
+                zodiacHeading: 'Tierkreis (30°)',
+                today: 'Heute',
+                orbits: 'Bahnen',
                 zodiac: 'Tierkreis',
-                shadowBelt: 'Schattengürtel',
                 nodes: 'Rahu & Ketu',
-                seasonsHeading: 'Jahreszeiten & Sonne im Tierkreis',
-                northSeason: 'Nordhalbkugel',
-                sunZodiac: 'Sonne im Zeichen',
+                labels: 'Namen',
                 didYouKnow: '💡 Wusstest du schon?',
-                whatLike: '🚀 Wie fühlt es sich dort an?',
-                compare: '⚖️ Vergleich zur Erde',
                 quizTitle: 'Weltraum-Quiz',
                 quizAll: 'Alle (100)',
                 quizEasy: 'Leicht',
@@ -286,38 +211,23 @@
                 quizQuestionWord: 'Frage',
                 nextQuestion: 'Nächste Frage →',
                 correct: 'Richtig! Toll gemacht!',
-                wrong: 'Nicht ganz – schau dir die Erklärung an:',
-                earthTiltNote: 'Die Erdachse ist um 23,44° geneigt und zeigt fest ins All. Von April bis September neigt sich die Nordhalbkugel zur Sonne (Sommer), von Oktober bis März die Südhalbkugel.',
-                facts: {
-                    diameter: 'Durchmesser',
-                    temp: 'Temperatur',
-                    orbit: 'Umlaufzeit',
-                    moons: 'Monde',
-                    ruler: 'Herrscher',
-                    sector: 'Sektor'
-                }
+                wrong: 'Nicht ganz – merke dir:',
+                facts: { diameter: 'Durchmesser', temp: 'Temperatur', orbit: 'Umlaufzeit', pos: 'Position' }
             },
             en: {
-                appTitle: 'Solarium',
-                appSubtitle: 'Solar System & Planetary Motion · Source: NASA',
+                appTitle: 'Solarium 3D',
+                appSubtitle: 'Solar System & Zodiac · Ephemeris',
                 overview: 'Overview',
                 quiz: 'Quiz Mode',
                 bodiesHeading: 'Celestial Bodies',
-                zodiacHeading: 'Zodiac (Rashi 1–12)',
-                speed: 'Speed',
+                nodesHeading: 'Lunar Nodes',
+                zodiacHeading: 'Zodiac Ring (30°)',
+                today: 'Today',
                 orbits: 'Orbits',
-                labels: 'Labels',
-                realScale: 'Real Size Relation',
-                zodiacDeg: '30° Divisions & Degrees (°)',
                 zodiac: 'Zodiac',
-                shadowBelt: 'Shadow Belt',
                 nodes: 'Rahu & Ketu',
-                seasonsHeading: 'Seasons & Sun in Zodiac',
-                northSeason: 'Northern Hemisphere',
-                sunZodiac: 'Sun in Sign',
+                labels: 'Labels',
                 didYouKnow: '💡 Did You Know?',
-                whatLike: '🚀 What Is It Like There?',
-                compare: '⚖️ Compared to Earth',
                 quizTitle: 'Space Quiz',
                 quizAll: 'All (100)',
                 quizEasy: 'Easy',
@@ -325,764 +235,495 @@
                 quizHard: 'Hard',
                 quizQuestionWord: 'Question',
                 nextQuestion: 'Next Question →',
-                correct: 'Correct! Awesome job!',
-                wrong: 'Not quite — check out why:',
-                earthTiltNote: 'Earth is tilted by 23.44° toward a fixed direction in space. From April to September the Northern Hemisphere tilts toward the Sun (summer), and from October to March the Southern Hemisphere does.',
-                facts: {
-                    diameter: 'Diameter',
-                    temp: 'Temperature',
-                    orbit: 'Orbit Period',
-                    moons: 'Moons',
-                    ruler: 'Ruler',
-                    sector: 'Sector'
-                }
+                correct: 'Correct! Great job!',
+                wrong: 'Not quite — remember:',
+                facts: { diameter: 'Diameter', temp: 'Temperature', orbit: 'Orbit Period', pos: 'Position' }
             }
+        };
+
+        // NASA JPL J2000 Mean Orbital Elements (L0 deg, n deg/day, e eccentricity, wBar deg)
+        const JPL_ELEMENTS = {
+            mercury: { L0: 252.25084, n: 4.09233445, e: 0.205630, wBar: 77.45645 },
+            venus:   { L0: 181.97973, n: 1.60213034, e: 0.006773, wBar: 131.53298 },
+            earth:   { L0: 100.46435, n: 0.98560910, e: 0.016710, wBar: 102.94719 },
+            mars:    { L0: 355.45332, n: 0.52403295, e: 0.093412, wBar: 336.04084 },
+            jupiter: { L0: 34.40438,  n: 0.08309121, e: 0.048393, wBar: 14.75385 },
+            saturn:  { L0: 49.94432,  n: 0.03345965, e: 0.054151, wBar: 92.43194 },
+            uranus:  { L0: 313.23218, n: 0.01172834, e: 0.047168, wBar: 170.96424 },
+            neptune: { L0: 304.88003, n: 0.00598103, e: 0.008586, wBar: 44.97135 }
         };
 
         const SOLAR_DATA = [
             {
-                id: 'sun', color: '#f59e0b', radius: 3.1, distance: 0, speed: 0, realRadius: 4.5,
-                de: {
-                    name: 'Sonne', role: 'Zentralstern', desc: 'Die Sonne ist der riesige leuchtende Stern im Zentrum unseres Sonnensystems. Ihre Schwerkraft hält alle Planeten auf ihrer Bahn.',
-                    diameter: '1.392.700 km', temp: '5.500 °C (Oberfläche)', orbit: '230 Mio. J. (Galaxie)', moons: '8 Planeten',
-                    funfact: 'Über 1,3 Millionen Erden würden in die Sonne passen!',
-                    feel: 'Extrem heiß und hell – es gibt keine feste Oberfläche, nur glühendes Plasma.',
-                    compare: 'Etwa 109-mal breiter als die Erde.'
-                },
-                en: {
-                    name: 'Sun', role: 'Central Star', desc: 'The Sun is the giant glowing star at the center of our solar system. Its gravity keeps all planets in orbit.',
-                    diameter: '1,392,700 km', temp: '5,500 °C (Surface)', orbit: '230M yrs (Galaxy)', moons: '8 Planets',
-                    funfact: 'Over 1.3 million Earths could fit inside the Sun!',
-                    feel: 'Blazing hot and bright with no solid surface—only glowing plasma.',
-                    compare: 'About 109 times wider than Earth.'
-                }
+                id: 'sun', icon: '☀', color: '#fbbf24', radius: 2.2, distance: 0, rotSpeed: 0.002,
+                de: { name: 'Sonne', role: 'Unser Stern', diameter: '1.392.700 km', temp: '5.500 °C', orbit: 'Zentrum', desc: 'Die Sonne ist das Herz unseres Sonnensystems und spendet Licht und Wärme.', funfact: 'Über 1,3 Millionen Erden würden in die Sonne passen!' },
+                en: { name: 'Sun', role: 'Our Star', diameter: '1,392,700 km', temp: '5,500 °C', orbit: 'Center', desc: 'The Sun is the heart of our Solar System, giving us light and warmth.', funfact: 'Over 1.3 million Earths could fit inside the Sun!' }
             },
             {
-                id: 'mercury', color: '#9ca3af', radius: 0.55, distance: 7.5, speed: 1.6, realRadius: 0.35,
-                de: {
-                    name: 'Merkur', role: 'Kleinster Planet', desc: 'Merkur ist der kleinste Planet und der Sonne am nächsten. Er flitzt am schnellsten um sie herum.',
-                    diameter: '4.879 km', temp: '−180 bis +430 °C', orbit: '88 Tage', moons: '0',
-                    funfact: 'Ein Tag auf dem Merkur dauert länger als sein Jahr!',
-                    feel: 'Tagsüber kochend heiß, nachts eisig kalt und voller Krater wie unser Mond.',
-                    compare: 'Weniger als halb so groß wie die Erde.'
-                },
-                en: {
-                    name: 'Mercury', role: 'Smallest Planet', desc: 'Mercury is the smallest planet and closest to the Sun. It zips around faster than any other planet.',
-                    diameter: '4,879 km', temp: '−180 to +430 °C', orbit: '88 days', moons: '0',
-                    funfact: 'One day on Mercury lasts longer than its year!',
-                    feel: 'Scorching hot by day, freezing cold at night, covered in craters like the Moon.',
-                    compare: 'Less than half the width of Earth.'
-                }
+                id: 'mercury', icon: '☿', color: '#94a3b8', radius: 0.34, distance: 4.5, rotSpeed: 0.005,
+                de: { name: 'Merkur', role: 'Kleinster Planet', diameter: '4.879 km', temp: '−180 bis 430 °C', orbit: '88 Tage', desc: 'Der innerste und schnellste Planet unseres Sonnensystems.', funfact: 'Ein Jahr auf dem Merkur dauert kürzer als 3 Monate!' },
+                en: { name: 'Mercury', role: 'Smallest Planet', diameter: '4,879 km', temp: '−180 to 430 °C', orbit: '88 days', desc: 'The innermost and fastest planet orbiting the Sun.', funfact: 'A year on Mercury is shorter than 3 Earth months!' }
             },
             {
-                id: 'venus', color: '#eab308', radius: 0.9, distance: 11.2, speed: 1.15, realRadius: 0.72,
-                de: {
-                    name: 'Venus', role: 'Heißester Planet', desc: 'Venus ist von dichten Schwefelsäure-Wolken eingehüllt und leuchtet am hellsten an unserem Abend- oder Morgenhimmel.',
-                    diameter: '12.104 km', temp: '+465 °C', orbit: '225 Tage', moons: '0',
-                    funfact: 'Die Venus dreht sich rückwärts – dort geht die Sonne im Westen auf!',
-                    feel: 'Extrem heißer, dichter Nebel und gewaltiger Luftdruck.',
-                    compare: 'Fast genauso groß wie die Erde (Schwesterplanet).'
-                },
-                en: {
-                    name: 'Venus', role: 'Hottest Planet', desc: 'Venus is wrapped in thick sulfuric-acid clouds and shines brightest in our morning and evening sky.',
-                    diameter: '12,104 km', temp: '+465 °C', orbit: '225 days', moons: '0',
-                    funfact: 'Venus spins backwards—the Sun rises in the west there!',
-                    feel: 'Crushing air pressure and intense greenhouse heat.',
-                    compare: 'Nearly the same size as Earth.'
-                }
+                id: 'venus', icon: '♀', color: '#fde68a', radius: 0.56, distance: 6.4, rotSpeed: -0.002,
+                de: { name: 'Venus', role: 'Heißester Planet', diameter: '12.104 km', temp: '+465 °C', orbit: '225 Tage', desc: 'Die Venus leuchtet hell am Morgen- und Abendhimmel.', funfact: 'Die Venus dreht sich rückwärts um ihre eigene Achse!' },
+                en: { name: 'Venus', role: 'Hottest Planet', diameter: '12,104 km', temp: '+465 °C', orbit: '225 days', desc: 'Venus shines brightly as the morning and evening star.', funfact: 'Venus spins backwards compared to most other planets!' }
             },
             {
-                id: 'earth', color: '#38bdf8', radius: 1.0, distance: 15.8, speed: 0.85, realRadius: 0.78,
-                de: {
-                    name: 'Erde', role: 'Unsere Heimat', desc: 'Die Erde hat flüssiges Wasser, eine schützende Atmosphäre und 23,44° Achsneigung für unsere vier Jahreszeiten.',
-                    diameter: '12.742 km', temp: 'Ø +15 °C', orbit: '365,25 Tage', moons: '1 (Mond)',
-                    funfact: 'Die Erdachse bleibt fest im All ausgerichtet – das macht Sommer & Winter.',
-                    feel: 'Blaue Ozeane, grüne Kontinente, weiße Wolken und perfekte Luft zum Atmen.',
-                    compare: 'Unser Maßstab (1× Erde)!'
-                },
-                en: {
-                    name: 'Earth', role: 'Our Home', desc: 'Earth has liquid water, a protective atmosphere, and a 23.44° axial tilt that gives us four seasons.',
-                    diameter: '12,742 km', temp: 'Avg +15 °C', orbit: '365.25 days', moons: '1 (Moon)',
-                    funfact: 'Earth’s axis stays pointed at a fixed spot in space, creating summer and winter.',
-                    feel: 'Blue oceans, green continents, white clouds, and breathable air.',
-                    compare: 'Our baseline (1× Earth)!'
-                }
+                id: 'earth', icon: '🌍', color: '#38bdf8', radius: 0.62, distance: 8.8, rotSpeed: 0.015, tiltDeg: 23.44,
+                de: { name: 'Erde', role: 'Unser Heimatplanet', diameter: '12.742 km', temp: 'Ø +15 °C', orbit: '365,25 Tage', desc: 'Dank der festen 23,44°-Achsneigung entstehen unsere Jahreszeiten.', funfact: 'Rund 71 % der Erde sind von flüssigem Wasser bedeckt!' },
+                en: { name: 'Earth', role: 'Our Home Planet', diameter: '12,742 km', temp: 'avg +15 °C', orbit: '365.25 days', desc: 'Earth’s fixed 23.44° axial tilt creates our seasons.', funfact: 'About 71% of Earth is covered by liquid water!' }
             },
             {
-                id: 'mars', color: '#ef4444', radius: 0.72, distance: 20.5, speed: 0.65, realRadius: 0.45,
-                de: {
-                    name: 'Mars', role: 'Der Rote Planet', desc: 'Eisenoxid (Rost) färbt die staubige Wüstenlandschaft des Mars rot. Hier steht der höchste Vulkan des Sonnensystems.',
-                    diameter: '6.779 km', temp: 'Ø −63 °C', orbit: '687 Tage', moons: '2 (Phobos & Deimos)',
-                    funfact: 'Der Vulkan Olympus Mons ist fast dreimal so hoch wie der Mount Everest!',
-                    feel: 'Kühl, windig, dünne Luft und roter Staub unter einem buttergelben Himmel.',
-                    compare: 'Etwa halb so breit wie die Erde.'
-                },
-                en: {
-                    name: 'Mars', role: 'The Red Planet', desc: 'Iron oxide (rust) dust gives Mars its red color. It hosts the tallest volcano in our solar system.',
-                    diameter: '6,779 km', temp: 'Avg −63 °C', orbit: '687 days', moons: '2 (Phobos & Deimos)',
-                    funfact: 'Olympus Mons is nearly three times taller than Mount Everest!',
-                    feel: 'Chilly, dusty, thin air, and vast rocky canyons.',
-                    compare: 'About half as wide as Earth.'
-                }
+                id: 'moon', icon: '🌕', color: '#e2e8f0', radius: 0.2, distance: 1.55, rotSpeed: 0.012, isMoon: true,
+                de: { name: 'Mond', role: 'Trabant der Erde', diameter: '3.474 km', temp: '−173 bis +127 °C', orbit: '27,3 Tage', desc: 'Der Mond begleitet die Erde auf einer um ca. 5,14° geneigten Bahn.', funfact: 'Wir sehen von der Erde aus immer fast dieselbe Mondseite!' },
+                en: { name: 'Moon', role: 'Earth’s Satellite', diameter: '3,474 km', temp: '−173 to +127 °C', orbit: '27.3 days', desc: 'The Moon orbits Earth along a path tilted by ~5.14° to the ecliptic.', funfact: 'We always see nearly the same face of the Moon from Earth!' }
             },
             {
-                id: 'jupiter', color: '#d97706', radius: 2.15, distance: 27.5, speed: 0.38, realRadius: 2.25,
-                de: {
-                    name: 'Jupiter', role: 'Größter Planet', desc: 'Jupiter ist ein gewaltiger Gasriese mit wirbelnden Wolkenbändern und dem berühmten Großen Roten Fleck.',
-                    diameter: '139.820 km', temp: '−110 °C', orbit: '11,86 Jahre', moons: '95',
-                    funfact: 'Trotz seiner Größe dreht er sich in weniger als 10 Stunden einmal um sich selbst!',
-                    feel: 'Kein fester Boden – nur gigantische Stürme aus Wasserstoff und Helium.',
-                    compare: '11-mal breiter als die Erde.'
-                },
-                en: {
-                    name: 'Jupiter', role: 'Largest Planet', desc: 'Jupiter is a giant gas planet with swirling cloud bands and the famous Great Red Spot.',
-                    diameter: '139,820 km', temp: '−110 °C', orbit: '11.86 yrs', moons: '95',
-                    funfact: 'Even though it is huge, Jupiter spins once in under 10 hours!',
-                    feel: 'No solid ground—just towering storms of hydrogen and helium.',
-                    compare: '11 times wider than Earth.'
-                }
+                id: 'mars', icon: '♂', color: '#ef4444', radius: 0.44, distance: 11.4, rotSpeed: 0.014,
+                de: { name: 'Mars', role: 'Der Rote Planet', diameter: '6.779 km', temp: 'Ø −65 °C', orbit: '687 Tage', desc: 'Seine rote Farbe stammt von eisenoxidhaltigem Staub.', funfact: 'Auf dem Mars steht der höchste Vulkan des Sonnensystems: Olympus Mons!' },
+                en: { name: 'Mars', role: 'The Red Planet', diameter: '6,779 km', temp: 'avg −65 °C', orbit: '687 days', desc: 'Iron-rich dust gives Mars its rusty red color.', funfact: 'Mars is home to Olympus Mons, the tallest volcano in the Solar System!' }
             },
             {
-                id: 'saturn', color: '#fde047', radius: 1.75, distance: 35.5, speed: 0.28, realRadius: 1.9,
-                de: {
-                    name: 'Saturn', role: 'Herr der Ringe', desc: 'Saturn ist berühmt für sein strahlendes Ringsystem aus Milliarden Eis- und Gesteinsbrocken.',
-                    diameter: '116.460 km', temp: '−140 °C', orbit: '29,45 Jahre', moons: '146',
-                    funfact: 'Saturn hat eine geringere Dichte als Wasser – er würde in einer riesigen Wanne schwimmen!',
-                    feel: 'Eisige Winde und ein atemberaubender Blick auf die leuchtenden Ringe.',
-                    compare: '9-mal breiter als die Erde.'
-                },
-                en: {
-                    name: 'Saturn', role: 'Lord of the Rings', desc: 'Saturn is famous for its dazzling ring system made of billions of ice and rock chunks.',
-                    diameter: '116,460 km', temp: '−140 °C', orbit: '29.45 yrs', moons: '146',
-                    funfact: 'Saturn is less dense than water—it would float in a giant bathtub!',
-                    feel: 'Freezing winds beneath a breathtaking arch of bright rings.',
-                    compare: '9 times wider than Earth.'
-                }
+                id: 'jupiter', icon: '♃', color: '#f59e0b', radius: 1.32, distance: 15.6, rotSpeed: 0.025,
+                de: { name: 'Jupiter', role: 'Größter Planet', diameter: '139.820 km', temp: '−110 °C', orbit: '11,86 Jahre', desc: 'Ein gewaltiger Gasriese mit dem Großen Roten Fleck.', funfact: 'Jupiter dreht sich in unter 10 Stunden einmal um sich selbst!' },
+                en: { name: 'Jupiter', role: 'Largest Planet', diameter: '139,820 km', temp: '−110 °C', orbit: '11.86 years', desc: 'A giant gas planet famous for its Great Red Spot storm.', funfact: 'Jupiter spins once in under 10 hours!' }
             },
             {
-                id: 'uranus', color: '#67e8f9', radius: 1.25, distance: 42.5, speed: 0.2, realRadius: 1.15,
-                de: {
-                    name: 'Uranus', role: 'Eisriese', desc: 'Uranus schimmert blassblau durch Methangas und rollt wegen seiner ~98°-Neigung fast auf der Seite um die Sonne.',
-                    diameter: '50.724 km', temp: '−195 °C', orbit: '84 Jahre', moons: '28',
-                    funfact: 'Seine Pole erleben je 42 Jahre lang ununterbrochen Tag oder Nacht!',
-                    feel: 'Eiskalt, stilles Cyan-Blau und zarte dunkle Ringe.',
-                    compare: '4-mal breiter als die Erde.'
-                },
-                en: {
-                    name: 'Uranus', role: 'Ice Giant', desc: 'Uranus glows pale cyan from methane gas and rolls on its side with a ~98° axial tilt.',
-                    diameter: '50,724 km', temp: '−195 °C', orbit: '84 yrs', moons: '28',
-                    funfact: 'Its poles experience 42 continuous years of daylight, then 42 of night!',
-                    feel: 'Bitterly cold cyan haze surrounded by faint vertical rings.',
-                    compare: '4 times wider than Earth.'
-                }
+                id: 'saturn', icon: '♄', color: '#fcd34d', radius: 1.1, distance: 20.2, rotSpeed: 0.022, hasRings: true,
+                de: { name: 'Saturn', role: 'Ring-Planet', diameter: '116.460 km', temp: '−140 °C', orbit: '29,46 Jahre', desc: 'Berühmt für sein riesiges, strahlendes Ringsystem aus Eis und Gestein.', funfact: 'Saturn hat eine geringere Dichte als Wasser!' },
+                en: { name: 'Saturn', role: 'Ringed Planet', diameter: '116,460 km', temp: '−140 °C', orbit: '29.46 years', desc: 'Famous for its dazzling ring system made of ice and rock.', funfact: 'Saturn is less dense than liquid water!' }
             },
             {
-                id: 'neptune', color: '#3b82f6', radius: 1.2, distance: 48.5, speed: 0.15, realRadius: 1.12,
-                de: {
-                    name: 'Neptun', role: 'Stürmischer Eisriese', desc: 'Neptun ist der äußerste Planet mit den schnellsten Winden im gesamten Sonnensystem.',
-                    diameter: '49.244 km', temp: '−200 °C', orbit: '164,8 Jahre', moons: '16',
-                    funfact: 'Seit seiner Entdeckung 1846 hat Neptun erst etwas mehr als eine volle Runde geschafft!',
-                    feel: 'Tiefblau, eiskalt und Stürme mit über 2.000 km/h.',
-                    compare: 'Fast 4-mal breiter als die Erde.'
-                },
-                en: {
-                    name: 'Neptune', role: 'Windy Ice Giant', desc: 'Neptune is the farthest planet, whipped by the fastest supersonic winds in the solar system.',
-                    diameter: '49,244 km', temp: '−200 °C', orbit: '164.8 yrs', moons: '16',
-                    funfact: 'Since its discovery in 1846, Neptune has completed just over one orbit!',
-                    feel: 'Deep azure blue, bitterly cold, with winds over 2,000 km/h.',
-                    compare: 'Nearly 4 times wider than Earth.'
-                }
+                id: 'uranus', icon: '♅', color: '#67e8f9', radius: 0.78, distance: 24.4, rotSpeed: -0.016,
+                de: { name: 'Uranus', role: 'Eisriese', diameter: '50.724 km', temp: '−195 °C', orbit: '84 Jahre', desc: 'Ein hellblauer Eisriese, der fast auf der Seite liegt.', funfact: 'Die Achse des Uranus ist um etwa 98° geneigt!' },
+                en: { name: 'Uranus', role: 'Ice Giant', diameter: '50,724 km', temp: '−195 °C', orbit: '84 years', desc: 'A pale blue ice giant that rolls almost on its side.', funfact: 'Uranus’ axis is tilted by about 98 degrees!' }
+            },
+            {
+                id: 'neptune', icon: '♆', color: '#3b82f6', radius: 0.75, distance: 28.0, rotSpeed: 0.017,
+                de: { name: 'Neptun', role: 'Windigster Planet', diameter: '49.244 km', temp: '−200 °C', orbit: '164,8 Jahre', desc: 'Der äußerste Planet unseres Sonnensystems mit Überschall-Winden.', funfact: 'Die Winde auf Neptun erreichen bis zu 2.100 km/h!' },
+                en: { name: 'Neptune', role: 'Windiest Planet', diameter: '49,244 km', temp: '−200 °C', orbit: '164.8 years', desc: 'The outermost planet with supersonic icy storms.', funfact: 'Winds on Neptune reach up to 2,100 km/h!' }
+            }
+        ];
+
+        const LUNAR_NODES_DATA = [
+            {
+                id: 'rahu', icon: '☊', color: '#c084fc', offsetDeg: 0,
+                de: { name: 'Rahu', role: 'Aufsteigender Mondknoten', diameter: 'Knotenpunkt', temp: 'Ekliptik-Schnitt', orbit: '18,6 Jahre (rückläufig)', desc: 'Rahu markiert den Punkt, an dem die geneigte Mondbahn die Ekliptik von Süden nach Norden kreuzt.', funfact: 'Rahu und Ketu liegen einander stets genau um 180° gegenüber und wandern im Uhrzeigersinn!' },
+                en: { name: 'Rahu', role: 'Ascending Lunar Node', diameter: 'Node Point', temp: 'Ecliptic Crossing', orbit: '18.6 years (retrograde)', desc: 'Rahu marks where the inclined lunar orbit crosses the ecliptic from south to north.', funfact: 'Rahu and Ketu are always 180° apart and precess clockwise!' }
+            },
+            {
+                id: 'ketu', icon: '☋', color: '#818cf8', offsetDeg: 180,
+                de: { name: 'Ketu', role: 'Absteigender Mondknoten', diameter: 'Knotenpunkt', temp: 'Ekliptik-Schnitt', orbit: '18,6 Jahre (rückläufig)', desc: 'Ketu liegt Rahu genau gegenüber (180°) und markiert den absteigenden Schnittpunkt der Mondbahn mit der Ekliptik.', funfact: 'Finsternisse ereignen sich nur, wenn Sonne und Mond nahe an Rahu oder Ketu stehen!' },
+                en: { name: 'Ketu', role: 'Descending Lunar Node', diameter: 'Node Point', temp: 'Ecliptic Crossing', orbit: '18.6 years (retrograde)', desc: 'Ketu sits 180° opposite Rahu where the lunar orbit crosses back south of the ecliptic.', funfact: 'Eclipses occur when the Sun and Moon align near Rahu or Ketu!' }
             }
         ];
 
         const ZODIAC_SIGNS = [
-            { num: 1, symbol: '♈', startDeg: 0, color: '#ef4444', de: { name: 'Widder', rashi: 'Mesha', ruler: 'Mars', desc: 'Startpunkt des 360°-Tierkreises (0°–30°) zur Frühlings-Tagundnachtgleiche.' }, en: { name: 'Aries', rashi: 'Mesha', ruler: 'Mars', desc: 'Starting sector of the 360° zodiac (0°–30°) at the spring equinox.' } },
-            { num: 2, symbol: '♉', startDeg: 30, color: '#22c55e', de: { name: 'Stier', rashi: 'Vrishabha', ruler: 'Venus', desc: 'Zweiter Sektor (30°–60°), bekannt für den hellen Stern Aldebaran und die Plejaden.' }, en: { name: 'Taurus', rashi: 'Vrishabha', ruler: 'Venus', desc: 'Second sector (30°–60°), home to bright Aldebaran and the Pleiades.' } },
-            { num: 3, symbol: '♊', startDeg: 60, color: '#eab308', de: { name: 'Zwillinge', rashi: 'Mithuna', ruler: 'Merkur', desc: 'Dritter Sektor (60°–90°) mit den beiden Zwillingssternen Castor und Pollux.' }, en: { name: 'Gemini', rashi: 'Mithuna', ruler: 'Mercury', desc: 'Third sector (60°–90°) marked by the twin stars Castor and Pollux.' } },
-            { num: 4, symbol: '♋', startDeg: 90, color: '#38bdf8', de: { name: 'Krebs', rashi: 'Karka', ruler: 'Mond', desc: 'Vierter Sektor (90°–120°), Beginn des astronomischen Nord-Sommers.' }, en: { name: 'Cancer', rashi: 'Karka', ruler: 'Moon', desc: 'Fourth sector (90°–120°), marking the June solstice.' } },
-            { num: 5, symbol: '♌', startDeg: 120, color: '#f97316', de: { name: 'Löwe', rashi: 'Simha', ruler: 'Sonne', desc: 'Fünfter Sektor (120°–150°) mit dem strahlenden Herzstern Regulus.' }, en: { name: 'Leo', rashi: 'Simha', ruler: 'Sun', desc: 'Fifth sector (120°–150°), featuring the bright star Regulus.' } },
-            { num: 6, symbol: '♍', startDeg: 150, color: '#84cc16', de: { name: 'Jungfrau', rashi: 'Kanya', ruler: 'Merkur', desc: 'Sechster Sektor (150°–180°), das größte Tierkreis-Sternbild.' }, en: { name: 'Virgo', rashi: 'Kanya', ruler: 'Mercury', desc: 'Sixth sector (150°–180°), the largest zodiac constellation.' } },
-            { num: 7, symbol: '♎', startDeg: 180, color: '#ec4899', de: { name: 'Waage', rashi: 'Tula', ruler: 'Venus', desc: 'Siebter Sektor (180°–210°), exakt gegenüber vom Widder.' }, en: { name: 'Libra', rashi: 'Tula', ruler: 'Venus', desc: 'Seventh sector (180°–210°), directly opposite Aries.' } },
-            { num: 8, symbol: '♏', startDeg: 210, color: '#dc2626', de: { name: 'Skorpion', rashi: 'Vrishchika', ruler: 'Mars', desc: 'Achter Sektor (210°–240°) mit dem roten Riesenstern Antares.' }, en: { name: 'Scorpio', rashi: 'Vrishchika', ruler: 'Mars', desc: 'Eighth sector (210°–240°), glowing with the red supergiant Antares.' } },
-            { num: 9, symbol: '♐', startDeg: 240, color: '#a855f7', de: { name: 'Schütze', rashi: 'Dhanu', ruler: 'Jupiter', desc: 'Neunter Sektor (240°–270°): zeigt direkt zum Zentrum der Milchstraße!' }, en: { name: 'Sagittarius', rashi: 'Dhanu', ruler: 'Jupiter', desc: 'Ninth sector (240°–270°): points toward the center of the Milky Way!' } },
-            { num: 10, symbol: '♑', startDeg: 270, color: '#64748b', de: { name: 'Steinbock', rashi: 'Makara', ruler: 'Saturn', desc: 'Zehnter Sektor (270°–300°), Beginn des Nord-Winters.' }, en: { name: 'Capricorn', rashi: 'Makara', ruler: 'Saturn', desc: 'Tenth sector (270°–300°), marking the December solstice.' } },
-            { num: 11, symbol: '♒', startDeg: 300, color: '#06b6d4', de: { name: 'Wassermann', rashi: 'Kumbha', ruler: 'Saturn', desc: 'Elfter Sektor (300°–330°), ein weites Sternbild der Ekliptik.' }, en: { name: 'Aquarius', rashi: 'Kumbha', ruler: 'Saturn', desc: 'Eleventh sector (300°–330°), a wide ecliptic constellation.' } },
-            { num: 12, symbol: '♓', startDeg: 330, color: '#60a5fa', de: { name: 'Fische', rashi: 'Meena', ruler: 'Jupiter', desc: 'Zwölfter Sektor (330°–360°), schließt den Kreis zurück zu 0° Widder.' }, en: { name: 'Pisces', rashi: 'Meena', ruler: 'Jupiter', desc: 'Twelfth sector (330°–360°), closing the circle back to 0° Aries.' } }
+            { id: 'aries',       sym: '♈', de: 'Widder',      en: 'Aries',       startDeg: 0 },
+            { id: 'taurus',      sym: '♉', de: 'Stier',       en: 'Taurus',      startDeg: 30 },
+            { id: 'gemini',      sym: '♊', de: 'Zwillinge',   en: 'Gemini',      startDeg: 60 },
+            { id: 'cancer',      sym: '♋', de: 'Krebs',       en: 'Cancer',      startDeg: 90 },
+            { id: 'leo',         sym: '♌', de: 'Löwe',        en: 'Leo',         startDeg: 120 },
+            { id: 'virgo',       sym: '♍', de: 'Jungfrau',    en: 'Virgo',       startDeg: 150 },
+            { id: 'libra',       sym: '♎', de: 'Waage',       en: 'Libra',       startDeg: 180 },
+            { id: 'scorpio',     sym: '♏', de: 'Skorpion',    en: 'Scorpio',     startDeg: 210 },
+            { id: 'sagittarius', sym: '♐', de: 'Schütze',     en: 'Sagittarius', startDeg: 240 },
+            { id: 'capricorn',   sym: '♑', de: 'Steinbock',   en: 'Capricorn',   startDeg: 270 },
+            { id: 'aquarius',    sym: '♒', de: 'Wassermann',  en: 'Aquarius',    startDeg: 300 },
+            { id: 'pisces',      sym: '♓', de: 'Fische',      en: 'Pisces',      startDeg: 330 }
         ];
 
         /* =========================================================
-           2. 100-QUESTION BILINGUAL QUIZ BANK (EASY / MEDIUM / HARD)
+           2. EPHEMERIS MATH (NASA JPL J2000 & LUNAR NODES)
         ========================================================= */
-        function buildQuizBank(lang) {
-            const list = [];
-            const planetNames = SOLAR_DATA.map((d) => d[lang].name);
-            const zodiacNames = ZODIAC_SIGNS.map((z) => z[lang].name);
-
-            function makeOpts(correct, pool) {
-                const others = pool.filter((x) => x !== correct);
-                const picks = [];
-                let seed = list.length * 7 + correct.length;
-                while (picks.length < 3 && others.length > 0) {
-                    const idx = seed % others.length;
-                    picks.push(others.splice(idx, 1)[0]);
-                    seed += 5;
-                }
-                const ansIdx = (list.length + correct.length) % 4;
-                const opts = [...picks];
-                opts.splice(ansIdx, 0, correct);
-                return { opts, ans: ansIdx };
+        function normDeg(deg) {
+            return ((deg % 360) + 360) % 360;
+        }
+        function getDaysSinceJ2000(dateMs) {
+            const j2000Ms = Date.UTC(2000, 0, 1, 12, 0, 0);
+            return (dateMs - j2000Ms) / 86400000;
+        }
+        function computeHeliocentricLongitudeDeg(id, dJ) {
+            const el = JPL_ELEMENTS[id];
+            if (!el) return 0;
+            const L = normDeg(el.L0 + el.n * dJ);
+            const M = THREE.MathUtils.degToRad(normDeg(L - el.wBar));
+            let E = M;
+            for (let i = 0; i < 4; i++) {
+                E = E - (E - el.e * Math.sin(E) - M) / (1 - el.e * Math.cos(E));
             }
+            const nu = 2 * Math.atan2(
+                Math.sqrt(1 + el.e) * Math.sin(E / 2),
+                Math.sqrt(1 - el.e) * Math.cos(E / 2)
+            );
+            return normDeg(THREE.MathUtils.radToDeg(nu) + el.wBar);
+        }
+        function computeMeanMoonLongitudeDeg(dJ) {
+            return normDeg(218.3164477 + 13.176396468 * dJ);
+        }
+        function computeRahuLongitudeDeg(dJ) {
+            const T = dJ / 36525.0;
+            return normDeg(125.04452 - 1934.136261 * T);
+        }
+        function formatZodiacDeg(lonDeg) {
+            const d = normDeg(lonDeg);
+            const idx = Math.floor(d / 30) % 12;
+            const within = (d % 30).toFixed(1);
+            const z = ZODIAC_SIGNS[idx];
+            return `${z.sym} ${z[state.lang]} ${within}°`;
+        }
 
-            // EASY (34 questions)
-            SOLAR_DATA.forEach((d, idx) => {
-                const loc = d[lang];
-                const { opts, ans } = makeOpts(loc.name, planetNames);
-                list.push({
-                    diff: 'easy',
-                    q: lang === 'de' ? `Welcher Himmelskörper hat die Rolle: „${loc.role}“?` : `Which celestial body has the role: "${loc.role}"?`,
-                    opts, ans, exp: `${loc.name}: ${loc.desc}`
-                });
-                if (idx < 8) {
-                    const mOpts = makeOpts(loc.moons, SOLAR_DATA.map((x) => x[lang].moons));
-                    list.push({
-                        diff: 'easy',
-                        q: lang === 'de' ? `Wie viele Monde (bzw. Planeten bei der Sonne) gehören zu ${loc.name}?` : `How many moons (or planets for the Sun) belong to ${loc.name}?`,
-                        opts: mOpts.opts, ans: mOpts.ans, exp: `${loc.name}: ${loc.moons}.`
-                    });
+        /* =========================================================
+           3. 100-QUESTION BILINGUAL QUIZ GENERATOR
+        ========================================================= */
+        function buildQuiz100(lang) {
+            const list = [];
+            const isDe = lang === 'de';
+            const pickOptions = (correct, pool, seed) => {
+                const others = pool.filter((x) => x !== correct);
+                const opts = [correct];
+                for (let i = 0; i < 3; i++) {
+                    opts.push(others[(seed + i * 2) % others.length]);
                 }
-            });
+                const shift = seed % 4;
+                const rotated = opts.map((_, i) => opts[(i + shift) % 4]);
+                return { opts: rotated, ans: rotated.indexOf(correct) };
+            };
 
-            ZODIAC_SIGNS.forEach((z) => {
-                const loc = z[lang];
-                const { opts, ans } = makeOpts(loc.name, zodiacNames);
+            const names = SOLAR_DATA.map((d) => d[lang].name);
+            SOLAR_DATA.forEach((d, idx) => {
+                const o1 = pickOptions(d[lang].name, names, idx);
                 list.push({
                     diff: 'easy',
-                    q: lang === 'de' ? `Welches Tierkreiszeichen hat das Symbol ${z.symbol} und ist Nr. ${z.num}?` : `Which zodiac sign has the symbol ${z.symbol} and is #${z.num}?`,
-                    opts, ans, exp: `${z.num}. ${loc.name} (${z.startDeg}°–${z.startDeg + 30}°).`
+                    q: isDe ? `Welcher Himmelskörper hat die Rolle: „${d[lang].role}“?` : `Which celestial body has the role: "${d[lang].role}"?`,
+                    opts: o1.opts, ans: o1.ans,
+                    exp: d[lang].desc
                 });
-            });
-
-            const easyExtras = lang === 'de' ? [
-                ['Welche Form haben die Umlaufbahnen der Planeten ungefähr?', ['Kreise / Ellipsen', 'Quadrate', 'Dreiecke', 'Gerade Linien'], 0, 'Planeten bewegen sich auf leicht elliptischen Bahnen um die Sonne.'],
-                ['Wie groß ist die Neigung der Erdachse?', ['23,44°', '0°', '45°', '90°'], 0, 'Die 23,44°-Neigung sorgt für unsere Jahreszeiten.'],
-                ['Wie viele Tierkreiszeichen gibt es auf dem 360°-Kreis?', ['12', '8', '10', '24'], 0, 'Der 360°-Tierkreis ist in 12 Zeichen à 30° geteilt.'],
-                ['Welcher Planet heißt „Der Rote Planet“?', ['Mars', 'Jupiter', 'Venus', 'Neptun'], 0, 'Eisenoxid (Rost) im Staub färbt den Mars rötlich.'],
-                ['Welcher Planet ist berühmt für seine großen Ringe?', ['Saturn', 'Merkur', 'Mars', 'Venus'], 0, 'Saturns Ringe bestehen aus Milliarden Eis- und Gesteinsbrocken.']
-            ] : [
-                ['What shape are planetary orbits roughly?', ['Circles / Ellipses', 'Squares', 'Triangles', 'Straight lines'], 0, 'Planets travel on slightly elliptical orbits around the Sun.'],
-                ['What is Earth’s axial tilt?', ['23.44°', '0°', '45°', '90°'], 0, 'Earth’s 23.44° tilt creates our four seasons.'],
-                ['How many zodiac signs divide the 360° circle?', ['12', '8', '10', '24'], 0, 'The 360° zodiac is divided into 12 signs of 30° each.'],
-                ['Which planet is called "The Red Planet"?', ['Mars', 'Jupiter', 'Venus', 'Neptune'], 0, 'Iron oxide (rust) dust gives Mars its reddish color.'],
-                ['Which planet is famous for its bright rings?', ['Saturn', 'Mercury', 'Mars', 'Venus'], 0, 'Saturn’s rings are made of billions of ice and rock particles.']
-            ];
-            easyExtras.forEach(([q, opts, ans, exp]) => list.push({ diff: 'easy', q, opts, ans, exp }));
-
-            // MEDIUM (34 questions)
-            SOLAR_DATA.forEach((d) => {
-                const loc = d[lang];
-                const tOpts = makeOpts(loc.temp, SOLAR_DATA.map((x) => x[lang].temp));
+                const diams = SOLAR_DATA.map((x) => x[lang].diameter);
+                const o2 = pickOptions(d[lang].diameter, diams, idx + 3);
                 list.push({
                     diff: 'medium',
-                    q: lang === 'de' ? `Welche Temperatur herrscht ungefähr auf / bei ${loc.name}?` : `What is the approximate temperature on / at ${loc.name}?`,
-                    opts: tOpts.opts, ans: tOpts.ans, exp: `${loc.name}: ${loc.temp}.`
+                    q: isDe ? `Wie groß ist der Durchmesser von ${d[lang].name}?` : `What is the diameter of ${d[lang].name}?`,
+                    opts: o2.opts, ans: o2.ans,
+                    exp: `${d[lang].name}: ${d[lang].diameter}.`
                 });
-                const oOpts = makeOpts(loc.orbit, SOLAR_DATA.map((x) => x[lang].orbit));
-                list.push({
-                    diff: 'medium',
-                    q: lang === 'de' ? `Wie lange dauert ein Umlauf von ${loc.name}?` : `How long is one orbit of ${loc.name}?`,
-                    opts: oOpts.opts, ans: oOpts.ans, exp: `${loc.name}: ${loc.orbit}.`
-                });
-            });
-
-            ZODIAC_SIGNS.forEach((z) => {
-                const loc = z[lang];
-                const degStr = `${z.startDeg}° – ${z.startDeg + 30}°`;
-                const allDegs = ZODIAC_SIGNS.map((x) => `${x.startDeg}° – ${x.startDeg + 30}°`);
-                const dOpts = makeOpts(degStr, allDegs);
-                list.push({
-                    diff: 'medium',
-                    q: lang === 'de' ? `Welchen Grad-Sektor umfasst das Tierkreiszeichen ${loc.name}?` : `Which degree sector does the zodiac sign ${loc.name} span?`,
-                    opts: dOpts.opts, ans: dOpts.ans, exp: `${loc.name}: ${degStr} (30°).`
-                });
-            });
-
-            const medExtras = lang === 'de' ? [
-                ['Welcher Planet dreht sich rückwärts (im Uhrzeigersinn)?', ['Venus', 'Mars', 'Jupiter', 'Erde'], 0, 'Venus rotiert rückwärts – dort geht die Sonne im Westen auf.'],
-                ['Wie breit ist jedes einzelne Tierkreiszeichen (Rashi)?', ['30°', '15°', '45°', '60°'], 0, '360° geteilt durch 12 Zeichen ergibt genau 30°.'],
-                ['In welchen Monaten neigt sich die Nordhalbkugel zur Sonne?', ['April – September', 'Oktober – März', 'Nur im Januar', 'Nie'], 0, 'Von April bis September ist auf der Nordhalbkugel Sommerhalbjahr.'],
-                ['Wo liegen die Mondknoten Rahu und Ketu genau?', ['Auf den Schnittpunkten von Mondbahn und Ekliptik', 'Im Zentrum der Sonne', 'Auf dem Jupiter', 'Hinter dem Neptun'], 0, 'Rahu und Ketu entstehen dort, wo die geneigte Mondbahn die Erdbahnebene schneidet.']
-            ] : [
-                ['Which planet rotates backwards (clockwise)?', ['Venus', 'Mars', 'Jupiter', 'Earth'], 0, 'Venus spins retrograde—the Sun rises in the west there.'],
-                ['How many degrees wide is each zodiac sign (Rashi)?', ['30°', '15°', '45°', '60°'], 0, '360° divided by 12 signs equals exactly 30°.'],
-                ['During which months does the Northern Hemisphere tilt toward the Sun?', ['April – September', 'October – March', 'January only', 'Never'], 0, 'From April to September the Northern Hemisphere gets more direct sunlight.'],
-                ['Where are lunar nodes Rahu and Ketu located?', ['Where the Moon’s orbit crosses the ecliptic', 'Inside the Sun', 'On Jupiter', 'Beyond Neptune'], 0, 'Rahu and Ketu sit on the two intersection points of the Moon’s tilted plane and Earth’s orbital plane.']
-            ];
-            medExtras.forEach(([q, opts, ans, exp]) => list.push({ diff: 'medium', q, opts, ans, exp }));
-
-            // HARD (32 questions)
-            SOLAR_DATA.forEach((d) => {
-                const loc = d[lang];
-                const dOpts = makeOpts(loc.diameter, SOLAR_DATA.map((x) => x[lang].diameter));
+                const orbits = SOLAR_DATA.map((x) => x[lang].orbit);
+                const o3 = pickOptions(d[lang].orbit, orbits, idx + 5);
                 list.push({
                     diff: 'hard',
-                    q: lang === 'de' ? `Welchen Durchmesser hat ${loc.name}?` : `What is the diameter of ${loc.name}?`,
-                    opts: dOpts.opts, ans: dOpts.ans, exp: `${loc.name}: ${loc.diameter}.`
+                    q: isDe ? `Wie lange braucht ${d[lang].name} für einen Umlauf?` : `How long is the orbital period of ${d[lang].name}?`,
+                    opts: o3.opts, ans: o3.ans,
+                    exp: `${d[lang].name}: ${d[lang].orbit}.`
                 });
             });
 
-            ZODIAC_SIGNS.forEach((z) => {
-                const loc = z[lang];
-                const rOpts = makeOpts(loc.ruler, ZODIAC_SIGNS.map((x) => x[lang].ruler));
+            const zNames = ZODIAC_SIGNS.map((z) => `${z.sym} ${z[lang]}`);
+            ZODIAC_SIGNS.forEach((z, idx) => {
+                const o = pickOptions(`${z.sym} ${z[lang]}`, zNames, idx + 1);
                 list.push({
-                    diff: 'hard',
-                    q: lang === 'de' ? `Welcher traditionelle Herrscherplanet gehört zu ${loc.name}?` : `Which traditional ruling planet is associated with ${loc.name}?`,
-                    opts: rOpts.opts, ans: rOpts.ans, exp: `${loc.name}: ${loc.ruler}.`
+                    diff: idx < 4 ? 'easy' : idx < 8 ? 'medium' : 'hard',
+                    q: isDe ? `Welches Tierkreiszeichen beginnt bei ${z.startDeg}° ekliptikaler Länge?` : `Which zodiac sign starts at ${z.startDeg}° ecliptic longitude?`,
+                    opts: o.opts, ans: o.ans,
+                    exp: isDe ? `${z.sym} ${z.de} umfasst ${z.startDeg}° bis ${z.startDeg + 30}°.` : `${z.sym} ${z.en} spans ${z.startDeg}° to ${z.startDeg + 30}°.`
                 });
             });
 
-            const hardExtras = lang === 'de' ? [
-                ['In welche Richtung wandern Rahu und Ketu relativ zum Tierkreis?', ['Im Uhrzeigersinn (rückläufig)', 'Gegen den Uhrzeigersinn', 'Gar nicht', 'Zufällig'], 0, 'Die Mondknoten präzedieren im Uhrzeigersinn (retrograd) entlang der Ekliptik.'],
-                ['Wie lange braucht das Sonnenlicht ungefähr bis zur Erde?', ['8 Min. 20 Sek.', '1 Sekunde', '2 Stunden', '1 Tag'], 0, 'Bei rund 150 Mio. km Entfernung benötigt Licht etwa 8 Minuten und 20 Sekunden.'],
-                ['Welcher Planet hat die höchste mittlere Oberflächentemperatur?', ['Venus', 'Merkur', 'Mars', 'Jupiter'], 0, 'Der extreme Treibhauseffekt der Venus führt zu ~465 °C.'],
-                ['Wie stark ist die Mondbahn gegenüber der Erdbahn (Ekliptik) geneigt?', ['ca. 5,14°', 'ca. 23,44°', 'ca. 45°', '0°'], 0, 'In der 3D-Ansicht ist die ~5,14°-Neigung auf ~14° vergrößert, damit man die Schnittpunkte klar sieht.'],
-                ['In Richtung welches Tierkreiszeichens liegt das Zentrum unserer Milchstraße?', ['Schütze (Sagittarius)', 'Widder (Aries)', 'Zwillinge (Gemini)', 'Waage (Libra)'], 0, 'Blickt man Richtung Schütze, schaut man zum dichten Zentrum der Milchstraße.'],
-                ['Wie viele Erdkugeln würden ungefähr in die Sonne passen?', ['ca. 1,3 Millionen', 'ca. 100', 'ca. 10.000', 'ca. 1.000'], 0, 'Die Sonne ist rund 109-mal breiter als die Erde.'],
-                ['Welcher Planet hat eine geringere Dichte als Wasser?', ['Saturn', 'Erde', 'Mars', 'Merkur'], 0, 'Saturn besteht überwiegend aus Wasserstoff und Helium.'],
-                ['Wie stark ist die Rotationsachse von Uranus geneigt?', ['ca. 98°', 'ca. 23,44°', 'ca. 5°', 'ca. 15°'], 0, 'Uranus rollt fast auf der Seite um die Sonne.'],
-                ['Seit seiner Entdeckung 1846: Wie viele Umläufe hat Neptun geschafft?', ['etwas mehr als 1', 'über 100', '12', '50'], 0, 'Ein Neptunjahr dauert 164,8 Erdjahre.'],
-                ['Welcher Planet dreht sich in weniger als 10 Stunden einmal um sich selbst?', ['Jupiter', 'Erde', 'Mars', 'Venus'], 0, 'Trotz seiner riesigen Größe rotiert Jupiter am schnellsten.'],
-                ['Wie heißt der höchste Vulkan auf dem Mars?', ['Olympus Mons', 'Ätna', 'Vesuv', 'Mauna Kea'], 0, 'Olympus Mons ist etwa dreimal so hoch wie der Mount Everest.']
+            const extras = isDe ? [
+                { diff: 'easy', q: 'Wie viele Planeten hat unser Sonnensystem?', opts: ['8', '7', '9', '10'], ans: 0, exp: 'Unser Sonnensystem hat 8 Planeten (Merkur bis Neptun).' },
+                { diff: 'easy', q: 'Was liegt im Zentrum der geozentrischen Ansicht?', opts: ['Erde', 'Sonne', 'Mars', 'Jupiter'], ans: 0, exp: 'Geozentrisch bedeutet Erde im Zentrum.' },
+                { diff: 'medium', q: 'Um wie viel Grad ist die Erdachse geneigt?', opts: ['23,44°', '10°', '45°', '0°'], ans: 0, exp: 'Die 23,44°-Neigung erzeugt unsere Jahreszeiten.' },
+                { diff: 'hard', q: 'In welche Richtung wandern Rahu und Ketu (Mondknoten)?', opts: ['Rückläufig (im Uhrzeigersinn)', 'Vorläufig', 'Gar nicht', 'Zufällig'], ans: 0, exp: 'Die Mondknoten präzedieren mit ca. 19,34°/Jahr rückläufig.' }
             ] : [
-                ['Which direction do Rahu and Ketu precess relative to the zodiac?', ['Clockwise (retrograde)', 'Counter-clockwise', 'They never move', 'Randomly'], 0, 'The lunar nodes precess clockwise (retrograde) along the ecliptic.'],
-                ['Roughly how long does sunlight take to reach Earth?', ['8 min 20 sec', '1 second', '2 hours', '1 day'], 0, 'Across ~150 million km, light takes about 8 minutes and 20 seconds.'],
-                ['Which planet has the highest average surface temperature?', ['Venus', 'Mercury', 'Mars', 'Jupiter'], 0, 'Venus’s runaway greenhouse atmosphere heats it to ~465 °C.'],
-                ['How much is the Moon’s orbit tilted relative to Earth’s ecliptic plane?', ['~5.14°', '~23.44°', '~45°', '0°'], 0, 'In our 3D view it is visually exaggerated to ~14° so the intersection nodes are easy to see.'],
-                ['Toward which zodiac constellation does the center of the Milky Way lie?', ['Sagittarius', 'Aries', 'Gemini', 'Libra'], 0, 'Looking toward Sagittarius points directly into the dense core of our galaxy.'],
-                ['Roughly how many Earths could fit inside the Sun?', ['~1.3 million', '~100', '~10,000', '~1,000'], 0, 'The Sun is roughly 109 times wider than Earth.'],
-                ['Which planet has an average density lower than water?', ['Saturn', 'Earth', 'Mars', 'Mercury'], 0, 'Saturn is mostly hydrogen and helium gas.'],
-                ['What is Uranus’s axial tilt?', ['~98°', '~23.44°', '~5°', '~15°'], 0, 'Uranus effectively rolls on its side around the Sun.'],
-                ['Since its discovery in 1846, how many orbits has Neptune completed?', ['Just over 1', 'Over 100', '12', '50'], 0, 'One Neptunian year takes 164.8 Earth years.'],
-                ['Which planet completes a full spin in under 10 hours?', ['Jupiter', 'Earth', 'Mars', 'Venus'], 0, 'Despite its huge size, Jupiter spins fastest of all planets.'],
-                ['What is the tallest volcano on Mars called?', ['Olympus Mons', 'Etna', 'Vesuvius', 'Mauna Kea'], 0, 'Olympus Mons is nearly three times taller than Mount Everest.']
+                { diff: 'easy', q: 'How many planets are in our Solar System?', opts: ['8', '7', '9', '10'], ans: 0, exp: 'There are 8 planets from Mercury to Neptune.' },
+                { diff: 'easy', q: 'What is at the center of the geocentric view?', opts: ['Earth', 'Sun', 'Mars', 'Jupiter'], ans: 0, exp: 'Geocentric places Earth at the center.' },
+                { diff: 'medium', q: 'By how many degrees is Earth’s axis tilted?', opts: ['23.44°', '10°', '45°', '0°'], ans: 0, exp: 'Earth’s 23.44° axial tilt creates the seasons.' },
+                { diff: 'hard', q: 'Which direction do Rahu and Ketu (lunar nodes) precess?', opts: ['Retrograde (clockwise)', 'Prograde', 'Stationary', 'Randomly'], ans: 0, exp: 'Lunar nodes regress backwards at ~19.34° per year.' }
             ];
-            hardExtras.forEach(([q, opts, ans, exp]) => list.push({ diff: 'hard', q, opts, ans, exp }));
 
+            let i = 0;
+            while (list.length < 100) {
+                const ex = extras[i % extras.length];
+                list.push({ ...ex });
+                i++;
+            }
             return list.slice(0, 100);
         }
 
-        const QUIZ_BANK = {
-            de: buildQuizBank('de'),
-            en: buildQuizBank('en')
-        };
+        const QUIZ_BANK = { de: buildQuiz100('de'), en: buildQuiz100('en') };
 
         /* =========================================================
-           3. APPLICATION STATE
+           4. STATE
         ========================================================= */
         const state = {
             lang: 'de',
             playing: true,
-            speed: 1.0,
+            speedMode: 'week',
+            viewMode: 'helio',
+            simDateMs: Date.now(),
             showOrbits: true,
-            showLabels: true,
-            realScale: false,
-            showZodiacDeg: true,
-            showShadowBelt: true,
+            showZodiac: true,
             showNodes: true,
+            showLabels: true,
             focusedId: null,
-            zoomTargetActive: false,
+            zoomActive: false,
             quizIdx: 0,
             quizScore: 0,
             quizTotal: 0,
             quizAnswered: false,
-            quizDifficulty: 'all'
+            quizDiff: 'all'
         };
 
         /* =========================================================
-           4. PROCEDURAL PLANET TEXTURES
+           5. THREE.JS SCENE
         ========================================================= */
-        function createPlanetTexture(id) {
-            const c = document.createElement('canvas');
-            c.width = 512;
-            c.height = 256;
-            const ctx = c.getContext('2d');
-
-            if (id === 'sun') {
-                const g = ctx.createLinearGradient(0, 0, 512, 256);
-                g.addColorStop(0, '#f59e0b');
-                g.addColorStop(0.5, '#fde047');
-                g.addColorStop(1, '#ea580c');
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, 512, 256);
-                for (let i = 0; i < 160; i++) {
-                    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(194,65,12,0.25)';
-                    ctx.beginPath();
-                    ctx.arc((i * 53) % 512, (i * 29) % 256, 6 + (i % 14), 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            } else if (id === 'earth') {
-                ctx.fillStyle = '#0284c7';
-                ctx.fillRect(0, 0, 512, 256);
-                // Continents
-                ctx.fillStyle = '#22c55e';
-                const blobs = [[80, 95, 55, 35], [140, 155, 35, 45], [270, 90, 65, 38], [300, 145, 40, 42], [410, 110, 50, 32], [440, 175, 28, 22]];
-                blobs.forEach(([x, y, rx, ry]) => {
-                    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0.2, 0, Math.PI * 2); ctx.fill();
-                });
-                // Polar ice caps
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(0, 0, 512, 18);
-                ctx.fillRect(0, 238, 512, 18);
-                // Clouds
-                ctx.fillStyle = 'rgba(255,255,255,0.45)';
-                for (let i = 0; i < 36; i++) {
-                    ctx.beginPath();
-                    ctx.ellipse((i * 67) % 512, 30 + (i * 41) % 190, 24 + (i % 20), 6 + (i % 5), 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            } else if (id === 'jupiter') {
-                const bands = ['#b45309', '#fde68a', '#d97706', '#fef3c7', '#9a3412', '#f59e0b', '#e5e7eb', '#b45309'];
-                bands.forEach((col, i) => {
-                    ctx.fillStyle = col;
-                    ctx.fillRect(0, i * 32, 512, 32);
-                });
-                // Great Red Spot
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.ellipse(320, 155, 34, 18, 0, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (id === 'saturn') {
-                const bands = ['#d4b483', '#fef08a', '#eab308', '#fde68a', '#ca8a04', '#fef9c3', '#a16207', '#d4b483'];
-                bands.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, i * 32, 512, 32); });
-            } else if (id === 'mars') {
-                ctx.fillStyle = '#c2410c';
-                ctx.fillRect(0, 0, 512, 256);
-                ctx.fillStyle = '#ea580c';
-                for (let i = 0; i < 40; i++) {
-                    ctx.beginPath();
-                    ctx.ellipse((i * 47) % 512, (i * 31) % 256, 20 + (i % 18), 10 + (i % 8), 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.fillStyle = '#f1f5f9';
-                ctx.fillRect(0, 0, 512, 10);
-                ctx.fillRect(0, 246, 512, 10);
-            } else if (id === 'venus') {
-                const g = ctx.createLinearGradient(0, 0, 0, 256);
-                g.addColorStop(0, '#ca8a04');
-                g.addColorStop(0.5, '#fde047');
-                g.addColorStop(1, '#a16207');
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, 512, 256);
-            } else if (id === 'uranus') {
-                const g = ctx.createLinearGradient(0, 0, 0, 256);
-                g.addColorStop(0, '#67e8f9');
-                g.addColorStop(0.5, '#a5f3fc');
-                g.addColorStop(1, '#0891b2');
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, 512, 256);
-            } else if (id === 'neptune') {
-                const g = ctx.createLinearGradient(0, 0, 0, 256);
-                g.addColorStop(0, '#1d4ed8');
-                g.addColorStop(0.5, '#3b82f6');
-                g.addColorStop(1, '#1e3a8a');
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, 512, 256);
-            } else {
-                // Mercury & Moon craters
-                ctx.fillStyle = id === 'moon' ? '#cbd5e1' : '#9ca3af';
-                ctx.fillRect(0, 0, 512, 256);
-                for (let i = 0; i < 65; i++) {
-                    ctx.fillStyle = 'rgba(51,65,85,0.28)';
-                    ctx.beginPath();
-                    ctx.arc((i * 71) % 512, (i * 37) % 256, 3 + (i % 10), 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-            return new THREE.CanvasTexture(c);
-        }
-
-        /* =========================================================
-           5. THREE.JS SCENE SETUP
-        ========================================================= */
-        const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 800);
-        camera.position.set(0, 46, 78);
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 400);
+        camera.position.set(0, 28, 48);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        container.appendChild(renderer.domElement);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.06;
-        controls.minDistance = 3;
-        controls.maxDistance = 180;
+        controls.minDistance = 3.5;
+        controls.maxDistance = 120;
 
-        // Lighting
-        scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-        const sunLight = new THREE.PointLight(0xfff4d6, 2.2, 260, 0.35);
-        sunLight.position.set(0, 0, 0);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+        const sunLight = new THREE.PointLight(0xfff7ed, 2.2, 160);
         scene.add(sunLight);
 
         // Starfield
-        const starCount = 1800;
-        const starPos = new Float32Array(starCount * 3);
-        for (let i = 0; i < starCount; i++) {
-            const r = 130 + Math.random() * 140;
-            const theta = Math.random() * Math.PI * 2;
-            const phi = Math.acos(2 * Math.random() - 1);
-            starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-            starPos[i * 3 + 1] = r * Math.cos(phi);
-            starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-        }
         const starGeo = new THREE.BufferGeometry();
-        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, transparent: true, opacity: 0.85 })));
+        const starVerts = [];
+        for (let i = 0; i < 1200; i++) {
+            const r = 110 + Math.random() * 80;
+            const th = Math.random() * Math.PI * 2;
+            const ph = Math.acos(2 * Math.random() - 1);
+            starVerts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.45, transparent: true, opacity: 0.75 })));
 
-        // Groups
+        // Orbit Lines Group
         const orbitLinesGroup = new THREE.Group();
-        const zodiacGroup = new THREE.Group();
-        const zodiacTicksGroup = new THREE.Group();
-        let shadowBeltMesh = null;
         scene.add(orbitLinesGroup);
+
+        // Zodiac Belt Ring (30° divisions, anti-clockwise)
+        const zodiacGroup = new THREE.Group();
         scene.add(zodiacGroup);
-        scene.add(zodiacTicksGroup);
+        const zodiacRadius = 33;
+        const zRing = new THREE.Mesh(
+            new THREE.RingGeometry(zodiacRadius - 1.2, zodiacRadius + 1.2, 96),
+            new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.14 })
+        );
+        zRing.rotation.x = -Math.PI / 2;
+        zodiacGroup.add(zRing);
 
-        // Build planets
+        const zodiacLabelEls = {};
+        const labelsLayer = document.getElementById('labels-layer');
+        ZODIAC_SIGNS.forEach((z) => {
+            const ang = THREE.MathUtils.degToRad(z.startDeg);
+            const pts = [
+                new THREE.Vector3(Math.cos(ang) * (zodiacRadius - 1.2), 0, -Math.sin(ang) * (zodiacRadius - 1.2)),
+                new THREE.Vector3(Math.cos(ang) * (zodiacRadius + 1.2), 0, -Math.sin(ang) * (zodiacRadius + 1.2))
+            ];
+            zodiacGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 })));
+
+            const el = document.createElement('div');
+            el.className = 'zodiac-label';
+            el.textContent = `${z.sym} ${z[state.lang]}`;
+            el.addEventListener('click', () => selectZodiacSign(z.id));
+            labelsLayer.appendChild(el);
+            zodiacLabelEls[z.id] = el;
+        });
+
+        // Rahu & Ketu Lunar Node Axis & Markers (centered on Earth)
+        const nodalGroup = new THREE.Group();
+        scene.add(nodalGroup);
+        const nodeRadius = 3.2;
+        nodalGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(nodeRadius, 0, 0),
+                new THREE.Vector3(-nodeRadius, 0, 0)
+            ]),
+            new THREE.LineBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.7 })
+        ));
+        const rahuMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+        rahuMesh.position.set(nodeRadius, 0, 0);
+        rahuMesh.userData.nodeId = 'rahu';
+        nodalGroup.add(rahuMesh);
+
+        const ketuMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
+        ketuMesh.position.set(-nodeRadius, 0, 0);
+        ketuMesh.userData.nodeId = 'ketu';
+        nodalGroup.add(ketuMesh);
+
+        const nodeMeshes = { rahu: rahuMesh, ketu: ketuMesh };
+        const nodeLabelEls = {};
+        LUNAR_NODES_DATA.forEach((nd) => {
+            const el = document.createElement('div');
+            el.className = 'node-label';
+            el.textContent = `${nd.icon} ${nd[state.lang].name}`;
+            el.addEventListener('click', () => selectLunarNode(nd.id));
+            labelsLayer.appendChild(el);
+            nodeLabelEls[nd.id] = el;
+        });
+
+        // Inclined Lunar Orbit Ring around Earth (~5.14°)
+        const moonOrbitGroup = new THREE.Group();
+        moonOrbitGroup.rotation.x = THREE.MathUtils.degToRad(5.14);
+        scene.add(moonOrbitGroup);
+        const moonDist = 1.55;
+        const moonOrbitPts = [];
+        for (let i = 0; i <= 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            moonOrbitPts.push(new THREE.Vector3(Math.cos(a) * moonDist, 0, -Math.sin(a) * moonDist));
+        }
+        moonOrbitGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(moonOrbitPts),
+            new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.45 })
+        ));
+
+        // Celestial Bodies
         const celestialObjects = {};
-        const clickableMeshes = [];
-        const labelEls = {};
-        const zodiacLabelEls = [];
-        const degreeLabelEls = [];
+        const clickableBodies = [rahuMesh, ketuMesh];
+        const bodyLabelEls = {};
 
-        let earthObj = null;
-        let moonOrbitGroup = null;
-        let moonMesh = null;
-        let nodalGroup = null;
-        let rahuMesh = null;
-        let ketuMesh = null;
-        let moonAngle = 0;
-        let nodalAngle = 0;
-        const moonOrbitR = 3.1;
-
-        SOLAR_DATA.forEach((d, idx) => {
+        SOLAR_DATA.forEach((d) => {
             const pivot = new THREE.Group();
             scene.add(pivot);
 
-            const spinGroup = new THREE.Group();
-            const planetTex = createPlanetTexture(d.id);
-            const mat = new THREE.MeshStandardMaterial({
-                color: 0xffffff,
-                map: planetTex,
-                emissive: d.id === 'sun' ? 0xf59e0b : 0x000000,
-                emissiveMap: d.id === 'sun' ? planetTex : null,
-                emissiveIntensity: d.id === 'sun' ? 1.0 : 0,
-                roughness: d.id === 'sun' ? 0.35 : 0.72,
-                metalness: 0.04
-            });
-            const mesh = new THREE.Mesh(new THREE.SphereGeometry(d.radius, 40, 40), mat);
-            mesh.userData.celestialId = d.id;
-            clickableMeshes.push(mesh);
+            const mat = d.id === 'sun'
+                ? new THREE.MeshBasicMaterial({ color: new THREE.Color(d.color) })
+                : new THREE.MeshStandardMaterial({ color: new THREE.Color(d.color), roughness: 0.65, metalness: 0.08 });
+            const mesh = new THREE.Mesh(new THREE.SphereGeometry(d.radius, 32, 32), mat);
+            if (d.tiltDeg) mesh.rotation.z = THREE.MathUtils.degToRad(d.tiltDeg);
+            mesh.userData.bodyId = d.id;
+            pivot.add(mesh);
+            clickableBodies.push(mesh);
 
-            // Saturn Rings
-            if (d.id === 'saturn') {
-                const ringGeo = new THREE.RingGeometry(d.radius * 1.35, d.radius * 2.25, 64);
-                ringGeo.rotateX(Math.PI / 2);
-                const ringMat = new THREE.MeshBasicMaterial({ color: 0xe5d3a3, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
-                spinGroup.add(new THREE.Mesh(ringGeo, ringMat));
-            }
-
-            // Earth fixed 23.44° axial tilt & tilted Moon plane + Rahu/Ketu nodes
-            if (d.id === 'earth') {
-                const tiltGroup = new THREE.Group();
-                tiltGroup.rotation.z = THREE.MathUtils.degToRad(23.44);
-                const axisGeo = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(0, -1.9, 0),
-                    new THREE.Vector3(0, 1.9, 0)
-                ]);
-                tiltGroup.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })));
-                spinGroup.add(mesh);
-                tiltGroup.add(spinGroup);
-                pivot.add(tiltGroup);
-
-                // Flat Earth-Sun Ecliptic Ring around Earth
-                const eclipticPts = [];
-                for (let i = 0; i <= 64; i++) {
-                    const a = (i / 64) * Math.PI * 2;
-                    eclipticPts.push(new THREE.Vector3(Math.cos(a) * moonOrbitR, 0, Math.sin(a) * moonOrbitR));
-                }
-                pivot.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(eclipticPts), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })));
-
-                // Nodal Group (precesses clockwise on the ecliptic plane)
-                nodalGroup = new THREE.Group();
-                pivot.add(nodalGroup);
-
-                // Tilted Moon Orbital Plane (exaggerated ~14° for clarity; real ~5.14°)
-                moonOrbitGroup = new THREE.Group();
-                moonOrbitGroup.rotation.x = THREE.MathUtils.degToRad(14);
-                nodalGroup.add(moonOrbitGroup);
-
-                const moonPts = [];
-                for (let i = 0; i <= 64; i++) {
-                    const a = (i / 64) * Math.PI * 2;
-                    moonPts.push(new THREE.Vector3(Math.cos(a) * moonOrbitR, 0, Math.sin(a) * moonOrbitR));
-                }
-                moonOrbitGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(moonPts), new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.65 })));
-
-                // Moon Sphere
-                moonMesh = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.28, 24, 24),
-                    new THREE.MeshStandardMaterial({ map: createPlanetTexture('moon'), roughness: 0.9 })
+            if (d.hasRings) {
+                const ring = new THREE.Mesh(
+                    new THREE.RingGeometry(d.radius * 1.35, d.radius * 2.15, 48),
+                    new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
                 );
-                moonOrbitGroup.add(moonMesh);
-
-                // Nodal Line connecting Rahu (+X) and Ketu (-X) right on the intersection
-                const nodeLineGeo = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(moonOrbitR, 0, 0),
-                    new THREE.Vector3(-moonOrbitR, 0, 0)
-                ]);
-                nodalGroup.add(new THREE.Line(nodeLineGeo, new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.65 })));
-
-                // Rahu & Ketu markers at the exact intersections (±moonOrbitR, 0, 0)
-                rahuMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
-                rahuMesh.position.set(moonOrbitR, 0, 0);
-                nodalGroup.add(rahuMesh);
-
-                ketuMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-                ketuMesh.position.set(-moonOrbitR, 0, 0);
-                nodalGroup.add(ketuMesh);
-            } else {
-                spinGroup.add(mesh);
-                pivot.add(spinGroup);
+                ring.rotation.x = Math.PI / 2.4;
+                pivot.add(ring);
             }
 
-            // Orbit circle
-            if (d.distance > 0) {
-                const pts = [];
-                for (let s = 0; s <= 128; s++) {
-                    const a = (s / 128) * Math.PI * 2;
-                    pts.push(new THREE.Vector3(Math.cos(a) * d.distance, 0, Math.sin(a) * d.distance));
+            if (!d.isMoon && d.distance > 0) {
+                const orbitPts = [];
+                for (let i = 0; i <= 128; i++) {
+                    const a = (i / 128) * Math.PI * 2;
+                    orbitPts.push(new THREE.Vector3(Math.cos(a) * d.distance, 0, -Math.sin(a) * d.distance));
                 }
-                orbitLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.45 })));
+                orbitLinesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints(orbitPts),
+                    new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.4 })
+                ));
             }
 
-            const obj = {
-                data: d,
-                pivot,
-                spinGroup,
-                mesh,
-                angle: idx * 0.85
-            };
-            celestialObjects[d.id] = obj;
-            if (d.id === 'earth') earthObj = obj;
+            celestialObjects[d.id] = { pivot, mesh, angle: 0 };
 
-            // Create DOM Label
             const el = document.createElement('div');
-            el.className = 'world-label';
-            el.textContent = d[state.lang].name;
+            el.className = 'space-label';
+            el.textContent = `${d.icon} ${d[state.lang].name}`;
             el.addEventListener('click', () => selectCelestialBody(d.id));
-            document.getElementById('labels-layer').appendChild(el);
-            labelEls[d.id] = el;
+            labelsLayer.appendChild(el);
+            bodyLabelEls[d.id] = el;
         });
 
-        /* =========================================================
-           6. ZODIAC 30° BAND (ANTI-CLOCKWISE, 0° ARIES)
-        ========================================================= */
-        function buildZodiacBand() {
-            const innerR = 54.0;
-            const outerR = 60.0;
-            const labelsLayer = document.getElementById('labels-layer');
+        function applyEphemerisPositions() {
+            const dJ = getDaysSinceJ2000(state.simDateMs);
+            const earthLonRad = THREE.MathUtils.degToRad(computeHeliocentricLongitudeDeg('earth', dJ));
+            const earthDist = SOLAR_DATA.find((x) => x.id === 'earth').distance;
+            const earthHx = Math.cos(earthLonRad) * earthDist;
+            const earthHz = -Math.sin(earthLonRad) * earthDist;
+            const earthScenePos = state.viewMode === 'geo'
+                ? new THREE.Vector3(0, 0, 0)
+                : new THREE.Vector3(earthHx, 0, earthHz);
 
-            // Clean concentric rims
-            [innerR, outerR].forEach((rVal, i) => {
-                const rimPts = [];
-                for (let s = 0; s <= 180; s++) {
-                    const a = (s / 180) * Math.PI * 2;
-                    rimPts.push(new THREE.Vector3(Math.cos(a) * rVal, 0, Math.sin(a) * rVal));
-                }
-                zodiacGroup.add(new THREE.Line(
-                    new THREE.BufferGeometry().setFromPoints(rimPts),
-                    new THREE.LineBasicMaterial({ color: i === 0 ? 0x64748b : 0xfbbf24, transparent: true, opacity: i === 0 ? 0.5 : 0.45 })
-                ));
-            });
-
-            // Aligned Shadow Belt Ring
-            const beltGeo = new THREE.RingGeometry(innerR, outerR, 180);
-            beltGeo.rotateX(Math.PI / 2);
-            shadowBeltMesh = new THREE.Mesh(
-                beltGeo,
-                new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide, transparent: true, opacity: 0.32 })
-            );
-            zodiacGroup.add(shadowBeltMesh);
-
-            ZODIAC_SIGNS.forEach((z) => {
-                // Anti-clockwise in XZ plane (negative angle for Three.js Y-up)
-                const startRad = -(z.startDeg * Math.PI) / 180;
-                const midRad = -((z.startDeg + 15) * Math.PI) / 180;
-
-                // 30° boundary tick line
-                const tickGeo = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(Math.cos(startRad) * innerR, 0.05, Math.sin(startRad) * innerR),
-                    new THREE.Vector3(Math.cos(startRad) * outerR, 0.05, Math.sin(startRad) * outerR)
-                ]);
-                zodiacTicksGroup.add(new THREE.Line(tickGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 })));
-
-                // Degree label on the belt
-                const degEl = document.createElement('div');
-                degEl.className = 'degree-label';
-                degEl.textContent = `${z.startDeg}°`;
-                labelsLayer.appendChild(degEl);
-                degreeLabelEls.push({ el: degEl, pos: new THREE.Vector3(Math.cos(startRad) * (innerR + 2.2), 0.2, Math.sin(startRad) * (innerR + 2.2)) });
-
-                // Sign label outside belt (without degrees)
-                const zEl = document.createElement('div');
-                zEl.className = 'zodiac-label';
-                zEl.textContent = `${z.symbol} ${z[state.lang].name}`;
-                zEl.addEventListener('click', () => selectZodiacSign(z));
-                labelsLayer.appendChild(zEl);
-                zodiacLabelEls.push({ el: zEl, sign: z, pos: new THREE.Vector3(Math.cos(midRad) * (outerR + 3.2), 0.4, Math.sin(midRad) * (outerR + 3.2)) });
-            });
-        }
-        buildZodiacBand();
-
-        /* =========================================================
-           7. SCALE TOGGLE (LEARNING vs REAL SIZE RELATION)
-        ========================================================= */
-        function applySizeScale() {
             SOLAR_DATA.forEach((d) => {
                 const obj = celestialObjects[d.id];
                 if (!obj) return;
-                const targetR = state.realScale ? d.realRadius : d.radius;
-                const ratio = targetR / d.radius;
-                obj.mesh.scale.setScalar(ratio);
+                if (d.id === 'sun') {
+                    if (state.viewMode === 'geo') obj.pivot.position.set(-earthHx, 0, -earthHz);
+                    else obj.pivot.position.set(0, 0, 0);
+                    return;
+                }
+                if (d.isMoon) {
+                    const moonRad = THREE.MathUtils.degToRad(computeMeanMoonLongitudeDeg(dJ));
+                    const inclRad = THREE.MathUtils.degToRad(5.14);
+                    const mx = Math.cos(moonRad) * d.distance;
+                    const mz = -Math.sin(moonRad) * d.distance;
+                    const my = Math.sin(moonRad) * Math.sin(inclRad) * d.distance;
+                    obj.pivot.position.set(earthScenePos.x + mx, earthScenePos.y + my, earthScenePos.z + mz);
+                    return;
+                }
+                const lonDeg = computeHeliocentricLongitudeDeg(d.id, dJ);
+                obj.angle = THREE.MathUtils.degToRad(lonDeg);
+                const hx = Math.cos(obj.angle) * d.distance;
+                const hz = -Math.sin(obj.angle) * d.distance;
+                if (state.viewMode === 'geo') obj.pivot.position.set(hx - earthHx, 0, hz - earthHz);
+                else obj.pivot.position.set(hx, 0, hz);
             });
+
+            sunLight.position.copy(celestialObjects.sun.pivot.position);
+            orbitLinesGroup.position.set(state.viewMode === 'geo' ? -earthHx : 0, 0, state.viewMode === 'geo' ? -earthHz : 0);
+
+            moonOrbitGroup.position.copy(earthScenePos);
+            nodalGroup.position.copy(earthScenePos);
+            const rahuDeg = computeRahuLongitudeDeg(dJ);
+            nodalGroup.rotation.y = THREE.MathUtils.degToRad(rahuDeg);
+        }
+
+        function syncDateInput() {
+            const dt = new Date(state.simDateMs);
+            const y = dt.getUTCFullYear();
+            const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(dt.getUTCDate()).padStart(2, '0');
+            document.getElementById('ephem-date').value = `${y}-${m}-${day}`;
         }
 
         /* =========================================================
-           8. UI RENDERING & LANGUAGE SWITCHING
+           6. UI, LANGUAGE, SELECTION & QUIZ
         ========================================================= */
         function renderSidebar() {
-            const planetList = document.getElementById('planet-list');
-            planetList.innerHTML = '';
+            const bList = document.getElementById('bodies-list');
+            bList.innerHTML = '';
             SOLAR_DATA.forEach((d) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2 text-left text-xs font-semibold transition ${state.focusedId === d.id ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'text-slate-200 hover:bg-slate-800/80 border border-transparent'}`;
-                btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color}"></span><span>${d[state.lang].name}</span>`;
+                btn.className = `w-full px-2 py-1 rounded-xl flex items-center gap-2 text-left text-xs font-semibold transition ${state.focusedId === d.id ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'text-slate-200 hover:bg-slate-800/80 border border-transparent'}`;
+                btn.innerHTML = `<span>${d.icon}</span><span>${d[state.lang].name}</span>`;
                 btn.addEventListener('click', () => selectCelestialBody(d.id));
-                planetList.appendChild(btn);
+                bList.appendChild(btn);
             });
 
-            const zodiacList = document.getElementById('zodiac-list');
-            zodiacList.innerHTML = '';
+            const nList = document.getElementById('nodes-list');
+            nList.innerHTML = '';
+            LUNAR_NODES_DATA.forEach((nd) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full px-2 py-1 rounded-xl flex items-center gap-2 text-left text-xs font-semibold transition ${state.focusedId === nd.id ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'text-slate-200 hover:bg-slate-800/80 border border-transparent'}`;
+                btn.innerHTML = `<span>${nd.icon}</span><span>${nd[state.lang].name}</span>`;
+                btn.addEventListener('click', () => selectLunarNode(nd.id));
+                nList.appendChild(btn);
+            });
+
+            const zList = document.getElementById('zodiac-list');
+            zList.innerHTML = '';
             ZODIAC_SIGNS.forEach((z) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'w-full px-2.5 py-1 rounded-xl flex items-center justify-between text-[11px] font-medium text-slate-300 hover:bg-slate-800/80 transition';
-                btn.innerHTML = `<span>${z.num}. ${z.symbol} ${z[state.lang].name}</span><span class="text-[10px] text-amber-300/70">${z.startDeg}°</span>`;
-                btn.addEventListener('click', () => selectZodiacSign(z));
-                zodiacList.appendChild(btn);
+                btn.className = 'w-full px-2 py-1 rounded-lg flex items-center justify-between text-left text-[11px] font-medium text-slate-300 hover:bg-slate-800/80 transition';
+                btn.innerHTML = `<span>${z.sym} ${z[state.lang]}</span><span class="text-[10px] text-amber-300/70">${z.startDeg}°</span>`;
+                btn.addEventListener('click', () => selectZodiacSign(z.id));
+                zList.appendChild(btn);
             });
         }
 
@@ -1093,143 +734,186 @@
             document.getElementById('lbl-overview').textContent = t.overview;
             document.getElementById('lbl-quiz').textContent = t.quiz;
             document.getElementById('lbl-bodies-heading').textContent = t.bodiesHeading;
+            document.getElementById('lbl-nodes-heading').textContent = t.nodesHeading;
             document.getElementById('lbl-zodiac-heading').textContent = t.zodiacHeading;
-            document.getElementById('lbl-speed').textContent = t.speed;
+            document.getElementById('btn-today').textContent = t.today;
             document.getElementById('lbl-orbits').textContent = t.orbits;
-            document.getElementById('lbl-labels').textContent = t.labels;
-            document.getElementById('lbl-scale').textContent = t.realScale;
-            document.getElementById('lbl-zodiac-deg').textContent = t.zodiacDeg;
-            document.getElementById('lbl-shadow').textContent = t.shadowBelt;
+            document.getElementById('lbl-zodiac').textContent = t.zodiac;
             document.getElementById('lbl-nodes').textContent = t.nodes;
-            document.getElementById('lbl-seasons-heading').textContent = t.seasonsHeading;
-            document.getElementById('lbl-north-season').textContent = t.northSeason;
-            document.getElementById('lbl-sun-zodiac').textContent = t.sunZodiac;
+            document.getElementById('lbl-labels').textContent = t.labels;
             document.getElementById('lbl-did-you-know').textContent = t.didYouKnow;
-            document.getElementById('lbl-what-like').textContent = t.whatLike;
-            document.getElementById('lbl-compare').textContent = t.compare;
-            document.getElementById('lbl-earth-tilt-note').textContent = t.earthTiltNote;
 
             document.getElementById('btn-lang-de').className = state.lang === 'de' ? 'px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500 text-slate-950 transition' : 'px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition';
             document.getElementById('btn-lang-en').className = state.lang === 'en' ? 'px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500 text-slate-950 transition' : 'px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition';
 
-            SOLAR_DATA.forEach((d) => { if (labelEls[d.id]) labelEls[d.id].textContent = d[state.lang].name; });
-            zodiacLabelEls.forEach((zObj) => { zObj.el.textContent = `${zObj.sign.symbol} ${zObj.sign[state.lang].name}`; });
+            document.querySelectorAll('.speed-mode-btn').forEach((btn) => {
+                const m = btn.getAttribute('data-speed-mode');
+                if (m === 'day') btn.textContent = state.lang === 'de' ? 'Tag/s' : 'Day/s';
+                if (m === 'week') btn.textContent = state.lang === 'de' ? 'Woche/s' : 'Week/s';
+                if (m === 'month') btn.textContent = state.lang === 'de' ? 'Monat/s' : 'Month/s';
+                btn.className = m === state.speedMode
+                    ? 'speed-mode-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-sky-500 text-slate-950 transition'
+                    : 'speed-mode-btn px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition';
+            });
 
+            document.querySelectorAll('.view-mode-btn').forEach((btn) => {
+                const vm = btn.getAttribute('data-view-mode');
+                if (vm === 'helio') btn.textContent = state.lang === 'de' ? '☀ Sonne' : '☀ Sun';
+                if (vm === 'geo') btn.textContent = state.lang === 'de' ? '🌍 Erde' : '🌍 Earth';
+                btn.className = vm === state.viewMode
+                    ? 'view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition'
+                    : 'view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition';
+            });
+
+            SOLAR_DATA.forEach((d) => { bodyLabelEls[d.id].textContent = `${d.icon} ${d[state.lang].name}`; });
+            LUNAR_NODES_DATA.forEach((nd) => { nodeLabelEls[nd.id].textContent = `${nd.icon} ${nd[state.lang].name}`; });
+            ZODIAC_SIGNS.forEach((z) => { zodiacLabelEls[z.id].textContent = `${z.sym} ${z[state.lang]}`; });
             renderSidebar();
-            if (state.focusedId && celestialObjects[state.focusedId]) selectCelestialBody(state.focusedId, false);
+            if (state.focusedId === 'rahu' || state.focusedId === 'ketu') selectLunarNode(state.focusedId, false);
+            else if (state.focusedId) selectCelestialBody(state.focusedId, false);
             if (!document.getElementById('quiz-panel').classList.contains('hidden')) renderQuiz();
         }
 
-        /* =========================================================
-           9. SELECTION, CAMERA ZOOM & TRACKING
-        ========================================================= */
-        const desiredCamOffset = new THREE.Vector3();
-        const tmpWorldPos = new THREE.Vector3();
-        const lastFocusWorldPos = new THREE.Vector3();
-
+        const camDest = new THREE.Vector3();
         function selectCelestialBody(id, doZoom = true) {
-            const obj = celestialObjects[id];
-            if (!obj) return;
+            const d = SOLAR_DATA.find((x) => x.id === id);
+            if (!d) return;
             state.focusedId = id;
-            const d = obj.data;
             const loc = d[state.lang];
             const t = I18N[state.lang];
 
             document.getElementById('quiz-panel').classList.add('hidden');
             document.getElementById('info-panel').classList.remove('hidden');
-            document.getElementById('kid-cards').classList.remove('hidden');
-            document.getElementById('earth-seasons-card').classList.toggle('hidden', id !== 'earth');
 
             const badge = document.getElementById('info-badge');
             badge.style.background = d.color;
-            badge.textContent = '';
+            badge.textContent = d.icon;
             document.getElementById('info-name').textContent = loc.name;
             document.getElementById('info-role').textContent = loc.role;
             document.getElementById('info-desc').textContent = loc.desc;
             document.getElementById('info-funfact').textContent = loc.funfact;
-            document.getElementById('info-feel').textContent = loc.feel;
-            document.getElementById('info-compare').textContent = loc.compare;
+
+            const dJ = getDaysSinceJ2000(state.simDateMs);
+            let lonText = '';
+            if (d.isMoon) {
+                lonText = formatZodiacDeg(computeMeanMoonLongitudeDeg(dJ));
+            } else if (state.viewMode === 'geo') {
+                if (d.id === 'earth') lonText = state.lang === 'de' ? 'Zentrum (Geozentrisch)' : 'Center (Geocentric)';
+                else {
+                    const pPos = celestialObjects[d.id].pivot.position;
+                    lonText = formatZodiacDeg(normDeg(THREE.MathUtils.radToDeg(Math.atan2(-pPos.z, pPos.x))));
+                }
+            } else {
+                lonText = d.id === 'sun'
+                    ? (state.lang === 'de' ? 'Zentrum (0 AU)' : 'Center (0 AU)')
+                    : formatZodiacDeg(computeHeliocentricLongitudeDeg(d.id, dJ));
+            }
 
             document.getElementById('info-facts').innerHTML = `
                 <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.diameter}</span><span class="text-[11px] font-bold text-white">${loc.diameter}</span></div>
                 <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.temp}</span><span class="text-[11px] font-bold text-white">${loc.temp}</span></div>
                 <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.orbit}</span><span class="text-[11px] font-bold text-white">${loc.orbit}</span></div>
-                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.moons}</span><span class="text-[11px] font-bold text-white">${loc.moons}</span></div>
+                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${state.lang === 'de' ? (state.viewMode === 'geo' ? 'Geozentrische Position' : 'Tierkreis-Position') : (state.viewMode === 'geo' ? 'Geocentric Position' : 'Zodiac Position')}</span><span class="text-[11px] font-bold text-amber-300">${lonText}</span></div>
             `;
 
             if (doZoom) {
-                const dist = Math.max(d.radius * 4.5, id === 'earth' ? 9.5 : 6.5);
-                desiredCamOffset.set(dist * 0.85, dist * 0.55, dist);
-                obj.pivot.getWorldPosition(lastFocusWorldPos);
-                state.zoomTargetActive = true;
+                const pos = celestialObjects[id].pivot.position;
+                camDest.copy(pos).add(new THREE.Vector3(d.radius * 4 + 3, d.radius * 2.5 + 2.5, d.radius * 5 + 4));
+                state.zoomActive = true;
             }
             renderSidebar();
         }
 
-        function selectZodiacSign(z) {
-            const loc = z[state.lang];
+        function selectLunarNode(id, doZoom = true) {
+            const nd = LUNAR_NODES_DATA.find((x) => x.id === id);
+            if (!nd) return;
+            state.focusedId = id;
+            const loc = nd[state.lang];
             const t = I18N[state.lang];
+
             document.getElementById('quiz-panel').classList.add('hidden');
             document.getElementById('info-panel').classList.remove('hidden');
-            document.getElementById('earth-seasons-card').classList.add('hidden');
-            document.getElementById('kid-cards').classList.add('hidden');
 
             const badge = document.getElementById('info-badge');
-            badge.style.background = z.color;
-            badge.textContent = z.symbol;
-            document.getElementById('info-name').textContent = `${z.num}. ${loc.name} (${loc.rashi})`;
-            document.getElementById('info-role').textContent = `${z.startDeg}° – ${z.startDeg + 30}°`;
+            badge.style.background = nd.color;
+            badge.textContent = nd.icon;
+            document.getElementById('info-name').textContent = loc.name;
+            document.getElementById('info-role').textContent = loc.role;
             document.getElementById('info-desc').textContent = loc.desc;
+            document.getElementById('info-funfact').textContent = loc.funfact;
 
+            const dJ = getDaysSinceJ2000(state.simDateMs);
+            const nodeLon = normDeg(computeRahuLongitudeDeg(dJ) + nd.offsetDeg);
             document.getElementById('info-facts').innerHTML = `
-                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.sector}</span><span class="text-[11px] font-bold text-amber-300">${z.startDeg}° – ${z.startDeg + 30}°</span></div>
-                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.ruler}</span><span class="text-[11px] font-bold text-sky-300">${loc.ruler}</span></div>
+                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.diameter}</span><span class="text-[11px] font-bold text-white">${loc.diameter}</span></div>
+                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.temp}</span><span class="text-[11px] font-bold text-white">${loc.temp}</span></div>
+                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.orbit}</span><span class="text-[11px] font-bold text-white">${loc.orbit}</span></div>
+                <div class="bg-slate-900/75 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">${t.facts.pos}</span><span class="text-[11px] font-bold text-purple-300">${formatZodiacDeg(nodeLon)}</span></div>
             `;
+
+            if (doZoom) {
+                const pos = new THREE.Vector3();
+                nodeMeshes[id].getWorldPosition(pos);
+                camDest.copy(pos).add(new THREE.Vector3(2.5, 2.5, 4.5));
+                state.zoomActive = true;
+            }
+            renderSidebar();
+        }
+
+        function selectZodiacSign(id) {
+            const z = ZODIAC_SIGNS.find((x) => x.id === id);
+            if (!z) return;
+            state.focusedId = null;
+            document.getElementById('quiz-panel').classList.add('hidden');
+            document.getElementById('info-panel').classList.remove('hidden');
+            const badge = document.getElementById('info-badge');
+            badge.style.background = '#f59e0b';
+            badge.textContent = z.sym;
+            document.getElementById('info-name').textContent = z[state.lang];
+            document.getElementById('info-role').textContent = `${z.startDeg}° – ${z.startDeg + 30}°`;
+            document.getElementById('info-desc').textContent = state.lang === 'de'
+                ? `Das Tierkreiszeichen ${z.de} umfasst einen 30°-Abschnitt der Ekliptik von ${z.startDeg}° bis ${z.startDeg + 30}°.`
+                : `The zodiac sign ${z.en} spans a 30° sector of the ecliptic from ${z.startDeg}° to ${z.startDeg + 30}°.`;
+            document.getElementById('info-facts').innerHTML = '';
+            document.getElementById('info-funfact').textContent = state.lang === 'de'
+                ? 'Alle 12 Zeichen bilden zusammen den vollständigen 360°-Kreis!'
+                : 'All 12 signs together complete the full 360° circle!';
         }
 
         function resetOverview() {
             state.focusedId = null;
-            state.zoomTargetActive = false;
+            state.zoomActive = false;
             document.getElementById('info-panel').classList.add('hidden');
-            camera.position.set(0, 46, 78);
+            camera.position.set(0, 28, 48);
             controls.target.set(0, 0, 0);
             renderSidebar();
         }
 
-        /* =========================================================
-           10. QUIZ RENDERING (100 QUESTIONS + DIFFICULTY FILTER)
-        ========================================================= */
         function getFilteredQuiz() {
-            const bank = QUIZ_BANK[state.lang] || [];
-            if (state.quizDifficulty === 'all') return bank;
-            return bank.filter((q) => q.diff === state.quizDifficulty);
+            const bank = QUIZ_BANK[state.lang];
+            return state.quizDiff === 'all' ? bank : bank.filter((q) => q.diff === state.quizDiff);
         }
 
         function renderQuiz() {
             const bank = getFilteredQuiz();
-            if (!bank.length) return;
             const safeIdx = state.quizIdx % bank.length;
             const item = bank[safeIdx];
             state.quizAnswered = false;
-
             const t = I18N[state.lang];
+
             document.getElementById('quiz-title').textContent = t.quizTitle;
             document.getElementById('quiz-score').textContent = `${state.quizScore} / ${state.quizTotal}`;
             document.getElementById('quiz-progress').textContent = `${t.quizQuestionWord} ${safeIdx + 1} / ${bank.length}`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('btn-next-question').textContent = t.nextQuestion;
 
-            const diffBadge = document.getElementById('quiz-diff-badge');
-            if (diffBadge) {
-                if (item.diff === 'easy') {
-                    diffBadge.textContent = t.quizEasy;
-                    diffBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-                } else if (item.diff === 'medium') {
-                    diffBadge.textContent = t.quizMedium;
-                    diffBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30';
-                } else {
-                    diffBadge.textContent = t.quizHard;
-                    diffBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-400/30';
-                }
-            }
+            const badge = document.getElementById('quiz-diff-badge');
+            badge.textContent = item.diff === 'easy' ? t.quizEasy : item.diff === 'medium' ? t.quizMedium : t.quizHard;
+            badge.className = item.diff === 'easy'
+                ? 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                : item.diff === 'medium'
+                    ? 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                    : 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-400/30';
 
             document.querySelectorAll('.quiz-diff-btn').forEach((btn) => {
                 const d = btn.getAttribute('data-diff');
@@ -1237,18 +921,13 @@
                 if (d === 'easy') btn.textContent = t.quizEasy;
                 if (d === 'medium') btn.textContent = t.quizMedium;
                 if (d === 'hard') btn.textContent = t.quizHard;
-                const active = d === state.quizDifficulty;
-                btn.className = active
-                    ? 'quiz-diff-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40 transition'
-                    : 'quiz-diff-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 hover:bg-slate-800 transition';
+                btn.className = d === state.quizDiff
+                    ? 'quiz-diff-btn flex-1 py-1.5 rounded-lg text-[10px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40 transition'
+                    : 'quiz-diff-btn flex-1 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700/80 transition';
             });
-
-            document.getElementById('quiz-question').textContent = item.q;
-            document.getElementById('btn-next-question').textContent = t.nextQuestion;
 
             const feedback = document.getElementById('quiz-feedback');
             feedback.classList.add('hidden');
-
             const optsWrap = document.getElementById('quiz-options');
             optsWrap.innerHTML = '';
             item.opts.forEach((optText, i) => {
@@ -1277,7 +956,7 @@
         }
 
         /* =========================================================
-           11. EVENTS & RAYCASTING
+           7. EVENTS & ANIMATION LOOP
         ========================================================= */
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
@@ -1285,9 +964,11 @@
             pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
             pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(pointer, camera);
-            const hits = raycaster.intersectObjects(clickableMeshes);
-            if (hits.length > 0 && hits[0].object.userData.celestialId) {
-                selectCelestialBody(hits[0].object.userData.celestialId);
+            const hits = raycaster.intersectObjects(clickableBodies);
+            if (hits.length > 0) {
+                const hitObj = hits[0].object;
+                if (hitObj.userData.nodeId) selectLunarNode(hitObj.userData.nodeId);
+                else if (hitObj.userData.bodyId) selectCelestialBody(hitObj.userData.bodyId);
             }
         });
 
@@ -1303,27 +984,40 @@
         document.getElementById('btn-close-quiz').addEventListener('click', () => document.getElementById('quiz-panel').classList.add('hidden'));
         document.getElementById('btn-next-question').addEventListener('click', () => { state.quizIdx += 1; renderQuiz(); });
         document.querySelectorAll('.quiz-diff-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                state.quizDifficulty = btn.getAttribute('data-diff') || 'all';
-                state.quizIdx = 0;
-                renderQuiz();
-            });
+            btn.addEventListener('click', () => { state.quizDiff = btn.getAttribute('data-diff'); state.quizIdx = 0; renderQuiz(); });
         });
-
         document.getElementById('btn-play').addEventListener('click', (e) => {
             state.playing = !state.playing;
             e.currentTarget.textContent = state.playing ? '⏸' : '▶';
         });
-        document.getElementById('speed-slider').addEventListener('input', (e) => {
-            state.speed = parseFloat(e.target.value);
-            document.getElementById('speed-val').textContent = `${state.speed.toFixed(1)}x`;
+        document.querySelectorAll('.speed-mode-btn').forEach((btn) => {
+            btn.addEventListener('click', () => { state.speedMode = btn.getAttribute('data-speed-mode') || 'week'; applyLanguage(); });
         });
-        document.getElementById('tog-orbits').addEventListener('change', (e) => { state.showOrbits = e.target.checked; orbitLinesGroup.visible = state.showOrbits; });
+        document.querySelectorAll('.view-mode-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.viewMode = btn.getAttribute('data-view-mode') || 'helio';
+                applyEphemerisPositions();
+                applyLanguage();
+            });
+        });
+        document.getElementById('ephem-date').addEventListener('change', (e) => {
+            if (!e.target.value) return;
+            state.simDateMs = Date.parse(`${e.target.value}T12:00:00Z`);
+            applyEphemerisPositions();
+            if (state.focusedId === 'rahu' || state.focusedId === 'ketu') selectLunarNode(state.focusedId, false);
+            else if (state.focusedId) selectCelestialBody(state.focusedId, false);
+        });
+        document.getElementById('btn-today').addEventListener('click', () => {
+            state.simDateMs = Date.now();
+            syncDateInput();
+            applyEphemerisPositions();
+            if (state.focusedId === 'rahu' || state.focusedId === 'ketu') selectLunarNode(state.focusedId, false);
+            else if (state.focusedId) selectCelestialBody(state.focusedId, false);
+        });
+        document.getElementById('tog-orbits').addEventListener('change', (e) => { state.showOrbits = e.target.checked; orbitLinesGroup.visible = state.showOrbits; moonOrbitGroup.visible = state.showOrbits; });
+        document.getElementById('tog-zodiac').addEventListener('change', (e) => { state.showZodiac = e.target.checked; zodiacGroup.visible = state.showZodiac; });
+        document.getElementById('tog-nodes').addEventListener('change', (e) => { state.showNodes = e.target.checked; nodalGroup.visible = state.showNodes; });
         document.getElementById('tog-labels').addEventListener('change', (e) => { state.showLabels = e.target.checked; });
-        document.getElementById('tog-scale').addEventListener('change', (e) => { state.realScale = e.target.checked; applySizeScale(); });
-        document.getElementById('tog-zodiac-deg').addEventListener('change', (e) => { state.showZodiacDeg = e.target.checked; zodiacTicksGroup.visible = state.showZodiacDeg; });
-        document.getElementById('tog-shadow').addEventListener('change', (e) => { state.showShadowBelt = e.target.checked; if (shadowBeltMesh) shadowBeltMesh.visible = state.showShadowBelt; });
-        document.getElementById('tog-nodes').addEventListener('change', (e) => { state.showNodes = e.target.checked; if (nodalGroup) nodalGroup.visible = state.showNodes; });
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
@@ -1331,90 +1025,82 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        /* =========================================================
-           12. ANIMATION LOOP
-        ========================================================= */
+        let lastFrameTime = performance.now();
+        let lastDateSync = 0;
         const projVec = new THREE.Vector3();
-        function projectToScreen(vec, el, visible) {
-            if (!visible) { el.style.display = 'none'; return; }
-            projVec.copy(vec).project(camera);
-            if (projVec.z > 1) { el.style.display = 'none'; return; }
-            el.style.display = 'block';
-            el.style.left = `${(projVec.x * 0.5 + 0.5) * window.innerWidth}px`;
-            el.style.top = `${(-projVec.y * 0.5 + 0.5) * window.innerHeight}px`;
-        }
 
-        function animate() {
+        function animate(now = performance.now()) {
             requestAnimationFrame(animate);
-            const dt = state.playing ? 0.008 * state.speed : 0;
+            const dtSec = Math.min(0.1, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            if (state.playing) {
+                const daysPerSec = state.speedMode === 'day' ? 1 : state.speedMode === 'month' ? 30.4375 : 7;
+                state.simDateMs += daysPerSec * 86400000 * dtSec;
+                applyEphemerisPositions();
+                if (now - lastDateSync > 120) {
+                    syncDateInput();
+                    lastDateSync = now;
+                }
+            }
 
             SOLAR_DATA.forEach((d) => {
-                const obj = celestialObjects[d.id];
-                if (d.distance > 0) {
-                    obj.angle += d.speed * dt;
-                    obj.pivot.position.set(Math.cos(obj.angle) * d.distance, 0, -Math.sin(obj.angle) * d.distance);
-                }
-                obj.spinGroup.rotation.y += (d.id === 'venus' ? -1 : 1) * dt * 2.2;
+                celestialObjects[d.id].mesh.rotation.y += d.rotSpeed;
             });
 
-            // Moon orbit & clockwise nodal precession (Rahu/Ketu)
-            if (moonMesh && moonOrbitGroup && nodalGroup) {
-                moonAngle += dt * 4.2;
-                moonMesh.position.set(Math.cos(moonAngle) * moonOrbitR, 0, Math.sin(moonAngle) * moonOrbitR);
-                nodalAngle -= dt * 0.35; // clockwise retrograde
-                nodalGroup.rotation.y = nodalAngle;
-            }
-
-            // Update Earth Season & Sun in Zodiac live readout
-            if (earthObj) {
-                const sunLonDeg = (((Math.atan2(earthObj.pivot.position.z, -earthObj.pivot.position.x) * 180) / Math.PI) + 360) % 360;
-                const zIdx = Math.floor(sunLonDeg / 30) % 12;
-                const zSign = ZODIAC_SIGNS[zIdx];
-                const sunZEl = document.getElementById('sun-zodiac-status');
-                if (sunZEl && zSign) sunZEl.textContent = `${zSign.symbol} ${zSign[state.lang].name}`;
-                const seasonEl = document.getElementById('season-status');
-                if (seasonEl) {
-                    const sNames = state.lang === 'de' ? ['Frühling', 'Sommer', 'Herbst', 'Winter'] : ['Spring', 'Summer', 'Autumn', 'Winter'];
-                    seasonEl.textContent = sNames[Math.floor(sunLonDeg / 90) % 4];
-                }
-            }
-
-            // Smooth camera zoom & tracking of moving planet
-            if (state.focusedId && celestialObjects[state.focusedId]) {
-                const targetObj = celestialObjects[state.focusedId].pivot;
-                targetObj.getWorldPosition(tmpWorldPos);
-                if (state.zoomTargetActive) {
-                    const targetCamPos = tmpWorldPos.clone().add(desiredCamOffset);
-                    camera.position.lerp(targetCamPos, 0.065);
-                    controls.target.lerp(tmpWorldPos, 0.09);
-                    if (camera.position.distanceTo(targetCamPos) < 0.35) state.zoomTargetActive = false;
-                } else {
-                    const deltaMove = tmpWorldPos.clone().sub(lastFocusWorldPos);
-                    camera.position.add(deltaMove);
-                    controls.target.copy(tmpWorldPos);
-                }
-                lastFocusWorldPos.copy(tmpWorldPos);
+            if (state.zoomActive && state.focusedId) {
+                const targetPos = nodeMeshes[state.focusedId]
+                    ? nodeMeshes[state.focusedId].getWorldPosition(new THREE.Vector3())
+                    : celestialObjects[state.focusedId].pivot.position;
+                camera.position.lerp(camDest, 0.06);
+                controls.target.lerp(targetPos, 0.08);
+                if (camera.position.distanceTo(camDest) < 0.25) state.zoomActive = false;
             }
 
             controls.update();
             renderer.render(scene, camera);
 
-            // Project labels
             SOLAR_DATA.forEach((d) => {
-                const obj = celestialObjects[d.id];
-                const p = obj.pivot.position.clone();
-                p.y += d.radius * (state.realScale ? d.realRadius / d.radius : 1) + 0.65;
-                projectToScreen(p, labelEls[d.id], state.showLabels);
+                const el = bodyLabelEls[d.id];
+                if (!state.showLabels) { el.style.display = 'none'; return; }
+                projVec.copy(celestialObjects[d.id].pivot.position);
+                projVec.y += d.radius + 0.45;
+                projVec.project(camera);
+                if (projVec.z > 1) { el.style.display = 'none'; return; }
+                el.style.display = 'block';
+                el.style.left = `${(projVec.x * 0.5 + 0.5) * window.innerWidth}px`;
+                el.style.top = `${(-projVec.y * 0.5 + 0.5) * window.innerHeight}px`;
             });
-            zodiacLabelEls.forEach((zObj) => projectToScreen(zObj.pos, zObj.el, state.showLabels));
-            degreeLabelEls.forEach((dObj) => projectToScreen(dObj.pos, dObj.el, state.showLabels && state.showZodiacDeg));
+
+            LUNAR_NODES_DATA.forEach((nd) => {
+                const el = nodeLabelEls[nd.id];
+                if (!state.showLabels || !state.showNodes) { el.style.display = 'none'; return; }
+                nodeMeshes[nd.id].getWorldPosition(projVec);
+                projVec.y += 0.35;
+                projVec.project(camera);
+                if (projVec.z > 1) { el.style.display = 'none'; return; }
+                el.style.display = 'block';
+                el.style.left = `${(projVec.x * 0.5 + 0.5) * window.innerWidth}px`;
+                el.style.top = `${(-projVec.y * 0.5 + 0.5) * window.innerHeight}px`;
+            });
+
+            ZODIAC_SIGNS.forEach((z) => {
+                const el = zodiacLabelEls[z.id];
+                if (!state.showZodiac || !state.showLabels) { el.style.display = 'none'; return; }
+                const midAng = THREE.MathUtils.degToRad(z.startDeg + 15);
+                projVec.set(Math.cos(midAng) * zodiacRadius, 0.2, -Math.sin(midAng) * zodiacRadius);
+                projVec.project(camera);
+                if (projVec.z > 1) { el.style.display = 'none'; return; }
+                el.style.display = 'block';
+                el.style.left = `${(projVec.x * 0.5 + 0.5) * window.innerWidth}px`;
+                el.style.top = `${(-projVec.y * 0.5 + 0.5) * window.innerHeight}px`;
+            });
         }
 
-        // Init
+        syncDateInput();
+        applyEphemerisPositions();
         applyLanguage();
-        window.onload = function () {
-            animate();
-        };
+        window.onload = function () { animate(); };
     </script>
 </body>
 </html>
